@@ -88,8 +88,23 @@ input type:pointer accel_profile flat
     # Reload the configuration file
     bindsym $mod+Shift+c reload
 
-    # Exit sway (logs you out of your Wayland session)
-    bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+    # Lock the screen; swayidle hears this and runs swaylock
+    bindsym $mod+Shift+Escape exec loginctl lock-session
+
+    # Session menu: one letter picks the action. The mode's name is shown in the
+    # bar, which appears while the mode is active.
+    set $session (l)ock (e)xit (s)uspend (r)eboot (p)ower off
+    mode "$session" {
+        bindsym l mode "default", exec loginctl lock-session
+        bindsym e exit
+        bindsym s mode "default", exec systemctl suspend
+        bindsym r mode "default", exec systemctl reboot
+        bindsym p mode "default", exec systemctl poweroff
+
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+    }
+    bindsym $mod+Shift+e mode "$session"
 #
 # Moving around:
 #

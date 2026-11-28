@@ -118,7 +118,13 @@ Delete this file when the list is done.
   - Steps are 5 with no unit: tiled windows change by 5 percent, floating ones by 5 px, like i3's old `5 px or 5 ppt`. Sway's stock 10 px is 0.2% of the 5120 px screen.
   - New: `$mod+Ctrl+hjkl` resizes without the mode. Multi-monitor setups often put moving workspaces between outputs there; item 49 can move resizing if a second screen arrives.
   - Preset widths for the ultrawide (a third, a half) were considered and skipped.
-- [ ] 22. Session keys: reload, exit, lock, power menu
+- [x] 22. Session keys: reload, exit, lock, power menu
+  - `$mod+Shift+Escape` locks with `loginctl lock-session`, so swayidle runs the same swaylock as when idle.
+  - `$mod+Shift+e` opens a session mode, replacing the exit prompt: `l` lock, `e` exit, `s` suspend, `r` reboot, `p` power off. The hidden bar shows the mode's name, so the menu needs no extra program.
+  - A selectable list in wmenu was the main alternative; it needs a script. wlogout was rejected: no commits since May 2024.
+  - Reload stays on Sway's `$mod+Shift+c`. Hibernate is dropped: there is no disk swap to hibernate to.
+  - The power button still powers off at once. It's the only way to shut down from the login screen, which has no button for it.
+  - A power button in the bar is for item 36.
 - [ ] 23. Window rules: floating Yad/origin.exe, PanGPUI at the mouse
 - [ ] 24. Window look: title bars, inactive-window dimming and fading
 
