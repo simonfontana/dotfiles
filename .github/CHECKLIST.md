@@ -125,7 +125,11 @@ Delete this file when the list is done.
   - Reload stays on Sway's `$mod+Shift+c`. Hibernate is dropped: there is no disk swap to hibernate to.
   - The power button still powers off at once. It's the only way to shut down from the login screen, which has no button for it.
   - A power button in the bar is for item 36.
-- [ ] 23. Window rules: floating Yad/origin.exe, PanGPUI at the mouse
+- [x] 23. Window rules: floating Yad/origin.exe, PanGPUI at the mouse
+  - No rules. Yad (the i3 bar's calendar popup), Origin and PanGPUI aren't installed; a calendar is for item 36, and PanGPUI for item 49 if another machine needs it.
+  - Sway already floats windows that belong to another window or have a fixed size, so most dialogs need no rule. Steam's friends list is fine as it is.
+  - Rules are added when a window misbehaves. Others float pavucontrol and picture-in-picture video.
+  - Untested, waiting until Zen is in use: its videos may not keep the screen on, against what item 25 says about Firefox. Firefox's source asks over D-Bus before Wayland, and the Zen flatpak may not talk to `org.freedesktop.ScreenSaver`.
 - [ ] 24. Window look: title bars, inactive-window dimming and fading
 
 ## Phase 3: session plumbing
