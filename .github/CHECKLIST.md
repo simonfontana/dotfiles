@@ -158,8 +158,14 @@ Delete this file when the list is done.
   - swayidle drops its timers while a logind inhibitor exists without running their resume commands, so an inhibitor arriving while the screen is off would leave it off; the bridge turns the screen on first.
   - `inhibit_idle fullscreen` for all windows was dropped: it also kept a fullscreen terminal on forever, unlocked. Firefox and mpv inhibit over Wayland on their own. Flatpaks that ask through the portal still get nothing: Fedora's GTK portal backend only claims to inhibit.
   - A dim before the screen goes off was looked at: chayang is barely maintained and can flash the desktop when it ends, DDC brightness is slow and can fail while the monitor wakes, and swaylock-effects isn't in Fedora. A warning notification is for item 26.
-- [ ] 26. Notifications daemon
-  - Item 25 wants a "Screen off in 10 s" warning: a swayidle timeout at 590 s that sends it, and a `resume` that dismisses it.
+- [x] 26. Notifications daemon
+  - SwayNotificationCenter (swaync) shows them: pop-ups, plus a panel with the ones you missed, do-not-disturb and grouping by app. mako was the minimal choice; swaync was picked for the panel.
+  - Until now notifications in Sway were lost: D-Bus started Plasma's notifier, which waited a minute for Plasma and gave up.
+  - Fedora's unit is wanted by `sway-session.target`, not `graphical-session.target`, so it doesn't fight Plasma's notifications.
+  - Pop-ups are on the `top` layer instead of swaync's `overlay`, so they don't cover fullscreen games; the panel keeps them. They close after 10 s (5 s for low urgency), so nothing sits on the OLED; critical ones stay.
+  - No key opens the panel yet: item 36 can put a button in the bar, which shows while Alt is held.
+  - Item 25's warning: 10 seconds before the screen goes off, swayidle sends "Screen off in 10 s", and activity closes it.
+  - Stock widgets and look; the media widget is for item 39, colours for items 42 and 55.
 - [ ] 27. Polkit agent
 - [ ] 28. Screen sharing: portals, the Teams cursor hack
 - [ ] 29. Network applet

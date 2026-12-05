@@ -25,6 +25,7 @@ packages=(
     swayidle                 # 25. screen off and lock when idle
     swaylock                 # 25. lock screen
     python3-gobject-base     # 25. screensaver-bridge
+    SwayNotificationCenter   # 26. notifications and their panel
     greetd                   # 54. login manager
     gtkgreet                 # 54. login screen
     wayland-logout           # 54. ends the login screen's Sway
