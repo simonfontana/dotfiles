@@ -36,3 +36,40 @@ Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number pre
 ## Machine specific settings
 
 `~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine, such as a work email.
+
+## Snapshots
+
+Snapper takes a snapshot of `/` and `/home` every hour, and keeps the newest 24, plus the first of each of the last 7 days, 4 weeks and 6 months. This is set up by hand, not by the bootstrap:
+
+```
+sudo dnf install snapper
+sudo snapper -c root create-config /
+sudo snapper -c home create-config /home
+for config in root home; do
+    sudo snapper -c $config set-config NUMBER_LIMIT=10 TIMELINE_LIMIT_HOURLY=24 \
+        TIMELINE_LIMIT_DAILY=7 TIMELINE_LIMIT_WEEKLY=4 TIMELINE_LIMIT_MONTHLY=6 TIMELINE_LIMIT_YEARLY=0
+done
+sudo systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
+```
+
+Both timers are needed: the first takes snapshots, the second deletes old ones. Fedora enables neither, and with only the first, the disk fills up.
+
+A snapshot leaves out any folder that is a separate btrfs subvolume; snapper has no exclude list. Game files and caches change all the time and can be downloaded again, so these folders are subvolumes:
+
+- `~/.cache`
+- `common`, `shadercache`, `downloading` and `temp` in `~/.local/share/Steam/steamapps/`
+
+Proton saves are in `steamapps/compatdata`, which stays in the snapshots.
+
+To turn a folder into a subvolume, close the app that uses it, then:
+
+```
+mv dir dir.old
+btrfs subvolume create dir
+cp -a --reflink=always dir.old/. dir/
+rm -rf dir.old
+```
+
+The copy shares the data with the original, so it is quick and takes no extra space.
+
+Restoring all of `/home` from a snapshot (in Btrfs Assistant, for example) leaves these subvolumes behind, inside the old home that it renames to `home_backup_<date>`. Move them back with `mv`.

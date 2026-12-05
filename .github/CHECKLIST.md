@@ -21,6 +21,12 @@ Delete this file when the list is done.
   - Symbols Nerd Font, pinned and downloaded by the bootstrap, is a fontconfig fallback, so any font shows the icons.
   - Fedora's packaged Cascadia NF was rejected: it lacks about 13% of the icons, among them nvim's yaml icon.
   - The text font is chosen at item 13.
+- [x] 56. Snapshots: snapper
+  - Hourly snapshots of `/` and `/home`, both kept 24 hourly, 7 daily, 4 weekly, 6 monthly. The steps are in the README, not the bootstrap: they're done once per machine, all as root.
+  - Only the timeline timer had been enabled, so no snapshot was ever deleted; about 1,500 of them filled the disk in December 2026.
+  - No snapshot before each dnf transaction: `python3-dnf-plugin-snapper` only works with dnf4, and dnf5 needs a hand-written actions file. The hourly snapshots of `/` cover updates.
+  - Game files and caches are subvolumes, so snapshots skip them. Snapper's filters only affect comparing and restoring, and the `EXCLUDE=` line the old config had did nothing.
+  - No backup to another disk; not needed.
 
 ## Phase 1: shell and terminal
 
