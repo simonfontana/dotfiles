@@ -166,7 +166,10 @@ Delete this file when the list is done.
   - No key opens the panel yet: item 36 can put a button in the bar, which shows while Alt is held.
   - Item 25's warning: 10 seconds before the screen goes off, swayidle sends "Screen off in 10 s", and activity closes it.
   - Stock widgets and look; the media widget is for item 39, colours for items 42 and 55.
-- [ ] 27. Polkit agent
+- [x] 27. Polkit agent
+  - KDE's agent, polkit-kde, asks for the password when an app needs root rights, such as GParted or a system-wide flatpak. Before, Sway had none, so those apps failed silently; i3 had none either.
+  - Fedora's unit, `plasma-polkit-agent.service`, is wanted by `sway-session.target`; Plasma starts it on its own. It's already installed, and its dialog floats in the middle of the screen with no window rule.
+  - lxqt-policykit, which the Fedora Sway Spin uses, was the alternative. If item 48 removes plasma-workspace, which pulls in polkit-kde, switch to it. polkit-gnome isn't packaged in Fedora any more.
 - [ ] 28. Screen sharing: portals, the Teams cursor hack
 - [ ] 29. Network applet
 - [ ] 30. Bluetooth
