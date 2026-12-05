@@ -30,6 +30,14 @@ output "Microstep MPG491CX OLED Unknown" mode 5120x1440@240Hz
 #
 # You can get the names of your outputs by running: swaymsg -t get_outputs
 
+### Window look
+#
+# No title bars, since they would be static strips on the OLED; a 2 px border
+# shows focus. A window alone on its workspace gets no border at all. Tabbed
+# and stacked layouts still show titles.
+default_border pixel 2
+hide_edge_borders smart
+
 ### Idle configuration
 #
 # swayidle runs as a systemd user unit; its timeouts are in

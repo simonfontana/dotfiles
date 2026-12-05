@@ -136,7 +136,10 @@ Delete this file when the list is done.
   - Sway already floats windows that belong to another window or have a fixed size, so most dialogs need no rule. Steam's friends list is fine as it is.
   - Rules are added when a window misbehaves. Others float pavucontrol and picture-in-picture video.
   - Untested, waiting until Zen is in use: its videos may not keep the screen on, against what item 25 says about Firefox. Firefox's source asks over D-Bus before Wayland, and the Zen flatpak may not talk to `org.freedesktop.ScreenSaver`.
-- [ ] 24. Window look: title bars, inactive-window dimming and fading
+- [x] 24. Window look: title bars, inactive-window dimming and fading
+  - No title bars: `default_border pixel 2`, so each window has a 2 px border that shows focus. A title bar is a static strip, a burn-in risk on the OLED, like the bar at item 35. Tabbed and stacked layouts still show titles.
+  - `hide_edge_borders smart` removes the border from a window that is alone on its workspace.
+  - No dimming or fading. picom did both under i3, but it can't run on Wayland, and Sway has no effects. SwayFX, a Sway fork in the official `swayfx/swayfx` COPR, has dimming and animations; it was skipped to stay on upstream Sway. Sway's contrib script only makes inactive windows transparent and isn't packaged.
 
 ## Phase 3: session plumbing
 
