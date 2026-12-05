@@ -1,0 +1,17 @@
+#!/bin/sh
+# Claude Code hook: mark the VS Code window of this session urgent in Sway,
+# so the hidden bar shows and its workspace turns red. Sway ignores this for
+# the focused window and clears it once the window gets focus.
+# Reads the hook's JSON on stdin; the window is found by the project folder's
+# name in VS Code's title ("<file> - <folder> - Visual Studio Code").
+
+folder=$(jq -r '.cwd // "" | rtrimstr("/") | split("/") | last // ""')
+[ -n "$folder" ] || exit 0
+
+con_id=$(swaymsg -t get_tree | jq --arg f " - $folder - " '
+  first(.. | objects
+        | select(.app_id? == "com.microsoft.VSCode" and ((.name // "") | contains($f))))
+  | .id')
+[ -n "$con_id" ] || exit 0
+
+swaymsg "[con_id=$con_id] urgent enable" >/dev/null

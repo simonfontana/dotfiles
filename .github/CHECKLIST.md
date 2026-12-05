@@ -190,6 +190,7 @@ Delete this file when the list is done.
 - [ ] 46. Dev runtimes: Python, docker/podman, AppImages
 - [ ] 52. The `nvim` branch compared with `master`'s config
 - [ ] 53. Things the old repo never tracked: go-task, uv, LM Studio, Claude Code settings, flatpaks, a survey of `~/.config`
+  - Claude Code settings: `~/.claude/settings.json` is tracked whole. It holds no secrets, and Claude Code rewrites it only when a setting changes. Its hooks mark the VS Code window urgent when Claude waits for an answer or a permission. `~/.claude.json` (session state, rewritten every few minutes) and `~/.claude/.credentials.json` stay out. `~/.claude/rules/` and the skills link are still to decide.
 
 ## Phase 6: gaming (after Fedora 45)
 
