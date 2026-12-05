@@ -170,7 +170,10 @@ Delete this file when the list is done.
   - KDE's agent, polkit-kde, asks for the password when an app needs root rights, such as GParted or a system-wide flatpak. Before, Sway had none, so those apps failed silently; i3 had none either.
   - Fedora's unit, `plasma-polkit-agent.service`, is wanted by `sway-session.target`; Plasma starts it on its own. It's already installed, and its dialog floats in the middle of the screen with no window rule.
   - lxqt-policykit, which the Fedora Sway Spin uses, was the alternative. If item 48 removes plasma-workspace, which pulls in polkit-kde, switch to it. polkit-gnome isn't packaged in Fedora any more.
-- [ ] 28. Screen sharing: portals, the Teams cursor hack
+- [x] 28. Screen sharing: portals, the Teams cursor hack
+  - Works with no config of our own. Fedora's `sway-portals.conf` sends screen sharing to xdg-desktop-portal-wlr, and its default picker, slurp, asks you to click the screen to share. Tested with a WebRTC page in Firefox.
+  - Sharing a single window needs a menu picker such as wmenu instead of slurp; that waits for the launcher (item 37).
+  - The Teams cursor hack is dropped: it isn't needed any more, and `find-cursor` is X11 only.
 - [ ] 29. Network applet
 - [ ] 30. Bluetooth
 - [ ] 31. Night light
