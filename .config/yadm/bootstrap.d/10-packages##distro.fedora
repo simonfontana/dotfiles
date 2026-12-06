@@ -27,6 +27,7 @@ packages=(
     python3-gobject-base     # 25. screensaver-bridge
     SwayNotificationCenter   # 26. notifications and their panel
     polkit-kde               # 27. password dialog for root actions
+    blueman                  # 30. Bluetooth manager and tray applet
     greetd                   # 54. login manager
     gtkgreet                 # 54. login screen
     wayland-logout           # 54. ends the login screen's Sway

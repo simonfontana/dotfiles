@@ -177,7 +177,10 @@ Delete this file when the list is done.
 - [x] 29. Network applet
   - None on this machine: one wired connection, no Wi-Fi and no VPN, and NetworkManager connects it on its own. `nmcli` handles the rare change; `nmtui` can be installed when a menu is wanted.
   - Network status in the bar is for item 36. A machine with Wi-Fi or a VPN gets `nm-applet --indicator` in the bar's tray (item 49).
-- [ ] 30. Bluetooth
+- [x] 30. Bluetooth
+  - blueman, from Fedora: a window to pair and connect devices, and an applet in the bar's tray that answers pairing requests and switches audio profiles. Overskride looks nicer (GTK4) but isn't packaged, has one maintainer and has no background part. blueman's last release is from July 2025, but its maintainers still merge fixes.
+  - Fedora's `blueman-applet.service` is wanted by `sway-session.target`. Its autostart file had no rule to keep it out of Plasma, which has bluedevil, so `~/.config/autostart/blueman.desktop` hides it; Sway doesn't run autostart files (item 34).
+  - Opening Dolphin in Sway starts Plasma's kded6, which loads bluedevil, so two pairing agents can run. Pairing still works; whichever dialog shows up. kded6 in Sway is for items 43 and 48.
 - [ ] 31. Night light
 - [ ] 32. Clipboard
 - [ ] 33. Keyring: gnome-keyring or kwallet; VS Code and Signal logins

@@ -1,0 +1,5 @@
+[Desktop Entry]
+# Sway starts blueman's applet from sway-session.target; Plasma has its own.
+Type=Application
+Name=Blueman Applet
+Hidden=true
