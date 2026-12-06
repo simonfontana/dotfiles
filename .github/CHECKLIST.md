@@ -181,7 +181,12 @@ Delete this file when the list is done.
   - blueman, from Fedora: a window to pair and connect devices, and an applet in the bar's tray that answers pairing requests and switches audio profiles. Overskride looks nicer (GTK4) but isn't packaged, has one maintainer and has no background part. blueman's last release is from July 2025, but its maintainers still merge fixes.
   - Fedora's `blueman-applet.service` is wanted by `sway-session.target`. Its autostart file had no rule to keep it out of Plasma, which has bluedevil, so `~/.config/autostart/blueman.desktop` hides it; Sway doesn't run autostart files (item 34).
   - Opening Dolphin in Sway starts Plasma's kded6, which loads bluedevil, so two pairing agents can run. Pairing still works; whichever dialog shows up. kded6 in Sway is for items 43 and 48.
-- [ ] 31. Night light
+- [x] 31. Night light
+  - wlsunset, from Fedora, replaces redshift-gtk. Fixed times rather than the sun's: warming starts at 22:00 and reaches 4000 K at 22:30, and the screen is neutral again at 07:00. In Swedish winter the sun sets around 15–16.
+  - sunsetr was compared: more GitHub stars, presets and smooth fades, but no Fedora package and a Rust build to keep. wlsunset is packaged in about 80 repositories.
+  - `$mod+n` starts or stops its user unit, and the unit sends a notification either way. Stopped, wlsunset lets go of the screen's colours, which HDR will need (item 47). Running at 6500 K it still holds them, so off means stopped.
+  - `~/.local/bin/nightlight-gamewatch` stops it while a fullscreen window that Steam started has focus, and starts it again afterwards if it had stopped it. Steam starts every game, native or Proton, under its `reaper SteamLaunch` process.
+  - The night light's state in the bar is for item 36; a tray icon of our own was rejected.
 - [ ] 32. Clipboard
 - [ ] 33. Keyring: gnome-keyring or kwallet; VS Code and Signal logins
 - [ ] 34. Autostart

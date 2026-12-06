@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Stop the night light while a game is focused and fullscreen, so the game
+# gets the screen's colours untouched. Start it again afterwards, but only if
+# this script stopped it. A game is a window whose process Steam started.
+
+set -euo pipefail
+
+unit=wlsunset.service
+paused=false
+
+# True if the process or one of its parents is Steam's game launcher, which
+# runs every game (native or Proton) under "reaper SteamLaunch AppId=...".
+is_steam_game() {
+    local pid=$1 cmdline
+    while [[ $pid -gt 1 ]]; do
+        cmdline=$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null) || return 1
+        [[ $cmdline == *reaper*SteamLaunch* ]] && return 0
+        # From status, not stat: a process name may contain spaces.
+        pid=$(awk '/^PPid:/ {print $2}' "/proc/$pid/status" 2>/dev/null) || return 1
+    done
+    return 1
+}
+
+# True if the focused window is fullscreen and a Steam game. Asks Sway for
+# the whole tree rather than trusting one event: closing any window (a
+# launcher, a Steam pop-up) also sends events while the game keeps focus.
+game_focused() {
+    local pid
+    pid=$(swaymsg -t get_tree | jq -r '
+        first(.. | objects | select(.focused == true and .pid != null
+            and .fullscreen_mode != 0) | .pid) // 0')
+    [[ $pid != 0 ]] && is_steam_game "$pid"
+}
+
+# Games open and close several windows while starting, so wait until window
+# events have been quiet for a second, then look once.
+swaymsg -r -t subscribe -m '["window"]' |
+    while read -r _; do
+        while read -r -t 1 _; do :; done
+        if game_focused; then
+            if ! $paused && systemctl --user -q is-active "$unit"; then
+                systemctl --user stop "$unit"
+                paused=true
+            fi
+        elif $paused; then
+            systemctl --user start "$unit"
+            paused=false
+        fi
+    done

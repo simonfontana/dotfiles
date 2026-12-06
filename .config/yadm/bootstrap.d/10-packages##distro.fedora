@@ -28,6 +28,7 @@ packages=(
     SwayNotificationCenter   # 26. notifications and their panel
     polkit-kde               # 27. password dialog for root actions
     blueman                  # 30. Bluetooth manager and tray applet
+    wlsunset                 # 31. night light
     greetd                   # 54. login manager
     gtkgreet                 # 54. login screen
     wayland-logout           # 54. ends the login screen's Sway

@@ -1,0 +1,19 @@
+[Unit]
+Description=Night light: warmer screen from 22:00 to 07:00
+Documentation=man:wlsunset(1)
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+# Warming starts at 22:00 and is full at 22:30; cooling starts at 06:30 and
+# is neutral (6500 K) at 07:00. Night is 4000 K.
+ExecStart=/usr/bin/wlsunset -s 22:00 -S 07:00 -d 1800 -t 4000 -T 6500
+# While wlsunset runs it owns the screen's colour curve; stopped, Sway has it
+# back (for HDR). $mod+n and the game watcher start and stop this unit.
+ExecStartPost=-/usr/bin/notify-send -a "Night light" -u low -i weather-clear-night "Night light on"
+ExecStopPost=-/usr/bin/notify-send -a "Night light" -u low -i weather-clear "Night light off"
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target

@@ -113,6 +113,12 @@ input type:pointer accel_profile flat
         bindsym Escape mode "default"
     }
     bindsym $mod+Shift+e mode "$session"
+
+    # Night light on or off: starts or stops wlsunset, which then owns or lets
+    # go of the screen's colours. Times are in its user unit.
+    bindsym $mod+n exec systemctl --user is-active -q wlsunset \
+        && systemctl --user stop wlsunset \
+        || systemctl --user start wlsunset
 #
 # Moving around:
 #

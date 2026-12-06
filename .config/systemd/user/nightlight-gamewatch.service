@@ -1,0 +1,12 @@
+[Unit]
+Description=Stop the night light while a Steam game is fullscreen
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=SWAYSOCK
+
+[Service]
+ExecStart=%h/.local/bin/nightlight-gamewatch
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target
