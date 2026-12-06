@@ -174,7 +174,9 @@ Delete this file when the list is done.
   - Works with no config of our own. Fedora's `sway-portals.conf` sends screen sharing to xdg-desktop-portal-wlr, and its default picker, slurp, asks you to click the screen to share. Tested with a WebRTC page in Firefox.
   - Sharing a single window needs a menu picker such as wmenu instead of slurp; that waits for the launcher (item 37).
   - The Teams cursor hack is dropped: it isn't needed any more, and `find-cursor` is X11 only.
-- [ ] 29. Network applet
+- [x] 29. Network applet
+  - None on this machine: one wired connection, no Wi-Fi and no VPN, and NetworkManager connects it on its own. `nmcli` handles the rare change; `nmtui` can be installed when a menu is wanted.
+  - Network status in the bar is for item 36. A machine with Wi-Fi or a VPN gets `nm-applet --indicator` in the bar's tray (item 49).
 - [ ] 30. Bluetooth
 - [ ] 31. Night light
 - [ ] 32. Clipboard
