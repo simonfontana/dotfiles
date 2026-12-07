@@ -1,0 +1,12 @@
+#!/bin/sh
+# Pick an earlier copy from cliphist's history and copy it again.
+
+# Escape leaves the clipboard as it was; so does typed text that matches no
+# entry, which would otherwise copy nothing over it.
+entry=$(cliphist list | wmenu) || exit
+case $entry in
+    [0-9]*"	"*) ;;
+    *) exit 1 ;;
+esac
+
+printf '%s\n' "$entry" | cliphist decode | wl-copy

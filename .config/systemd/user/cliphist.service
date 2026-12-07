@@ -1,0 +1,17 @@
+[Unit]
+Description=Clipboard history, emptied at each login
+Documentation=https://github.com/sentriz/cliphist
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+# The history keeps whatever was copied, also passwords from managers that
+# can't mark their copies as secret, so each session starts with it empty.
+# Firefox's own password copies are marked and never stored.
+ExecStartPre=-/usr/bin/cliphist wipe
+ExecStart=/usr/bin/wl-paste --watch /usr/bin/cliphist store
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target

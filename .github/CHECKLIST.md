@@ -187,7 +187,13 @@ Delete this file when the list is done.
   - `$mod+n` starts or stops its user unit, and the unit sends a notification either way. Stopped, wlsunset lets go of the screen's colours, which HDR will need (item 47). Running at 6500 K it still holds them, so off means stopped.
   - `~/.local/bin/nightlight-gamewatch` stops it while a fullscreen window that Steam started has focus, and starts it again afterwards if it had stopped it. Steam starts every game, native or Proton, under its `reaper SteamLaunch` process.
   - The night light's state in the bar is for item 36; a tray icon of our own was rejected.
-- [ ] 32. Clipboard
+- [x] 32. Clipboard
+  - cliphist, from Fedora, keeps a history of what was copied, text and images; `$mod+c` lists it in wmenu, and the pick is copied again. i3 had no clipboard manager; Plasma has Klipper.
+  - Its user unit runs `wl-paste --watch cliphist store`, wanted by `sway-session.target`, and empties the history at each login.
+  - Copies marked as secret aren't stored: Firefox (so Zen) marks its saved passwords and everything copied in private windows. Password managers in a web extension can't mark theirs, hence the wipe.
+  - A copy still disappears from Ctrl+V when its app closes; pick it from the history instead. wl-clip-persist, the usual fix, was skipped: not packaged, and its README warns about Inkscape and GTK text selection.
+  - clipman (text only, its persistence breaks images and rich text) and CopyQ (full GUI, no global keys on Wayland) were the alternatives.
+  - Middle-click paste is Sway's own and isn't recorded. nvim's clipboard and the leftover xclip/xsel are for item 44.
 - [ ] 33. Keyring: gnome-keyring or kwallet; VS Code and Signal logins
 - [ ] 34. Autostart
 
@@ -198,6 +204,7 @@ Delete this file when the list is done.
   - Decided early: wpaperd's first buffer is a 10x10 placeholder in the top-left corner, and it waits for a frame callback before drawing the wallpaper. A bar at the top covers the placeholder, so Sway sends no callbacks and the wallpaper stays black after login. A hidden bar avoids it; a wpaperd bug, to be reported there.
 - [ ] 36. Bar contents
 - [ ] 37. Launcher
+  - The clipboard menu (`$mod+c`, item 32) is stock wmenu for now; choose its look here.
 - [ ] 38. Volume keys
 - [ ] 39. Media keys
 - [ ] 40. Brightness keys (laptop only)

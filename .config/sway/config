@@ -119,6 +119,10 @@ input type:pointer accel_profile flat
     bindsym $mod+n exec systemctl --user is-active -q wlsunset \
         && systemctl --user stop wlsunset \
         || systemctl --user start wlsunset
+
+    # Clipboard history: pick an earlier copy to paste again. cliphist's user
+    # unit records it.
+    bindsym $mod+c exec clipboard-pick
 #
 # Moving around:
 #
