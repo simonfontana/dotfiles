@@ -194,7 +194,12 @@ Delete this file when the list is done.
   - A copy still disappears from Ctrl+V when its app closes; pick it from the history instead. wl-clip-persist, the usual fix, was skipped: not packaged, and its README warns about Inkscape and GTK text selection.
   - clipman (text only, its persistence breaks images and rich text) and CopyQ (full GUI, no global keys on Wayland) were the alternatives.
   - Middle-click paste is Sway's own and isn't recorded. nvim's clipboard and the leftover xclip/xsel are for item 44.
-- [ ] 33. Keyring: gnome-keyring or kwallet; VS Code and Signal logins
+- [x] 33. Keyring: gnome-keyring or kwallet; VS Code and Signal logins
+  - kwallet stays, with ksecretd answering the Secret Service. Logging in through greetd unlocks it (item 54), and it needs no Plasma, so Sway needs nothing more.
+  - VS Code's `argv.json` sets `password-store` to `kwallet6`. In Sway it can't detect KWallet, so it would use another store and lose its logins.
+  - Signal keeps its database key unencrypted, the Flathub default. Its encrypted stores have an open bug where it can't decrypt its database (#7439), and on a one-person desktop with the wallet open at login, encryption adds little.
+  - oo7 was tried and rolled back. Fedora 45 made it the default for GNOME only; KDE still uses kwallet. Its migration worked, but KDE's own apps (kwalletd6) then created a second wallet that shared the migrated one's file. Revisit at item 48.
+  - gnome-keyring was skipped: no reason to move the wallet.
 - [ ] 34. Autostart
 
 ## Phase 4: bar, launcher, keys
