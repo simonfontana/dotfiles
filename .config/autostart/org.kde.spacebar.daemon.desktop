@@ -1,0 +1,5 @@
+[Desktop Entry]
+# Plasma Mobile's SMS app, left over from the Plasma install.
+Type=Application
+Name=Spacebar daemon
+Hidden=true

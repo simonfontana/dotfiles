@@ -289,3 +289,7 @@ bar {
 }
 
 include /etc/sway/config.d/*
+
+# Start the XDG autostart entries, as Plasma does, once the bar's tray is up.
+# Hide an entry with a Hidden=true file of the same name in ~/.config/autostart.
+include /usr/share/sway-systemd/95-xdg-desktop-autostart.conf

@@ -1,0 +1,5 @@
+[Desktop Entry]
+# Left over from the Plasma install.
+Type=Application
+Name=KClock daemon
+Hidden=true

@@ -1,0 +1,5 @@
+[Desktop Entry]
+# No X11 app here shares the screen; Wayland apps use the portal.
+Type=Application
+Name=XWayland Video Bridge
+Hidden=true

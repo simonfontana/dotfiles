@@ -1,0 +1,5 @@
+[Desktop Entry]
+# No phone is paired with KDE Connect.
+Type=Application
+Name=KDE Connect
+Hidden=true
