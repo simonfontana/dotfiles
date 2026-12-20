@@ -1,0 +1,52 @@
+#!/bin/sh
+# Change the volume of the default speaker or microphone and show it in a
+# swaync pop-up, since the bar is hidden. Used by the volume keys.
+#
+#   volume up | down | mute     the default speaker
+#   volume mic-mute             the default microphone
+
+case $1 in
+    up | down | mute) node=@DEFAULT_AUDIO_SINK@ ;;
+    mic-mute)         node=@DEFAULT_AUDIO_SOURCE@ ;;
+    *) echo "usage: volume up|down|mute|mic-mute" >&2; exit 2 ;;
+esac
+
+# Changing the volume unmutes, as in Plasma; -l 1.0 stops at 100%.
+case $1 in
+    up)   wpctl set-mute "$node" 0; wpctl set-volume -l 1.0 "$node" 5%+ ;;
+    down) wpctl set-mute "$node" 0; wpctl set-volume "$node" 5%- ;;
+    *)    wpctl set-mute "$node" toggle ;;
+esac || exit
+
+# "Volume: 0.45" or "Volume: 0.45 [MUTED]"
+state=$(wpctl get-volume "$node")
+percent=$(echo "$state" | awk '{ printf "%d", $2 * 100 + 0.5 }')
+case $state in *MUTED*) muted=yes ;; *) muted= ;; esac
+device=$(wpctl inspect "$node" | sed -n 's/.*node\.description = "\(.*\)"/\1/p')
+
+if [ "$1" = mic-mute ]; then
+    if [ "$muted" ]; then
+        icon=microphone-sensitivity-muted summary="Microphone muted"
+    else
+        icon=microphone-sensitivity-high summary="Microphone on"
+    fi
+    value=
+else
+    if [ "$muted" ]; then
+        icon=audio-volume-muted summary="Muted"
+    elif [ "$percent" -lt 34 ]; then
+        icon=audio-volume-low summary="Volume $percent%"
+    elif [ "$percent" -lt 67 ]; then
+        icon=audio-volume-medium summary="Volume $percent%"
+    else
+        icon=audio-volume-high summary="Volume $percent%"
+    fi
+    value=$percent
+fi
+
+# The synchronous hint makes each press replace the last pop-up instead of
+# stacking; transient keeps it out of the notification history.
+notify-send --app-name=volume --icon="$icon" --expire-time=1000 --transient \
+    --hint=string:x-canonical-private-synchronous:volume \
+    ${value:+--hint=int:value:$value} \
+    "$summary" "$device"

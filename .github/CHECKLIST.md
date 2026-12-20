@@ -235,7 +235,12 @@ Delete this file when the list is done.
   - Screen sharing picks its source in wlr-chooser instead of slurp (item 28): live previews of the monitor and of every window, on any workspace. A fuzzel list worked, but every terminal was just "foot". Not packaged, so the bootstrap builds it with cargo from crates.io, version pinned; one maintainer, first released in June 2026.
   - wlr-chooser draws no text unless a font is set: it relies on egui's built-in fonts, which egui 0.38 no longer includes by default, or on a CJK font, which isn't installed. `~/.config/wlr-utils/config.toml` sets `sans-serif`.
   - A shared window shows no mouse pointer; a shared monitor does. The portal asks for it, but wlroots 0.20 draws it only into monitor captures. Share the monitor when the pointer matters.
-- [ ] 38. Volume keys
+- [x] 38. Volume keys
+  - The volume keys run our own `~/.local/bin/volume`. It changes the volume with `wpctl` (PipeWire's own tool) in 5% steps, stops at 100% as Plasma and the bar's volume do, and unmutes on any change, as Plasma does. It acts on whatever speaker and microphone are the default when the key is pressed.
+  - Each press shows a swaync pop-up for a second, since the bar is hidden: the volume with a bar, or "Muted", and the device's name. Each pop-up replaces the last one and stays out of the notification history. Mic mute shows one too.
+  - Sway's stock bindings ran `pactl`, which has no cap, doesn't unmute, and shows nothing while the bar is hidden.
+  - Rejected: SwayOSD (not in Fedora; its COPRs list builds only up to Fedora 43), avizo (not in Fedora), wob (no icon or "muted" label, and it needs a pipe and a service of its own).
+  - No click on each change: event sounds stay muted, as they were in Plasma (WirePlumber's saved "Notification" volume).
 - [ ] 39. Media keys
 - [ ] 40. Brightness keys (laptop only)
 - [ ] 41. Screenshots
