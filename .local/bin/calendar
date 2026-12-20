@@ -6,9 +6,10 @@
 
 Weeks start on Monday and use ISO week numbers, as in Sweden. Colours: red
 for Sundays and public holidays, orange for the eves most people have off,
-and an underline under other days worth knowing (half days, the bridge day
-after Ascension, clock changes). ‹ › or h/l change the month, k/j the year,
-Home or t goes back to this month, Escape closes.
+yellow for days whose hours depend on the workplace (other eves, the bridge
+day after Ascension). Clock changes are only named, in the day's tooltip and
+under "Coming up". ‹ › or h/l change the month, k/j the year, Home or t goes
+back to this month, Escape closes.
 
 The days come from python-holidays (Fedora's python3-holidays), which keeps
 up with Swedish law; the clock changes come from the system's time zone data.
@@ -22,14 +23,25 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import holidays
+from holidays.countries import Sweden as LibrarySweden
 
-RED, EVE, NOTE = "red", "eve", "note"
+RED, EVE, WORK, CLOCK = "red", "eve", "work", "clock"
 
 # python-holidays' categories for Sweden. "public" are the red days in the law
 # on public holidays; "de_facto" the eves most people have off (midsummer,
-# Christmas and New Year's Eve); "optional" half days and the bridge day.
-# Where a date is in more than one, the later kind here wins.
-CATEGORIES = ((NOTE, holidays.OPTIONAL), (EVE, holidays.DE_FACTO), (RED, holidays.PUBLIC))
+# Christmas and New Year's Eve); "optional" the other eves and the bridge day.
+CATEGORIES = ((RED, holidays.PUBLIC), (EVE, holidays.DE_FACTO), (WORK, holidays.OPTIONAL))
+
+
+class Sweden(LibrarySweden):
+    # The library's "optional" days reuse the banks' names, which add the banks'
+    # hours: "Skärtorsdagen (från kl. 14.00)". Workplaces differ, and the colour
+    # already says so, so name the days plainly.
+    begin_time_label = "%s"
+
+
+# Where a date has more than one kind, the first here colours it.
+PRIORITY = (RED, EVE, WORK, CLOCK)
 
 
 def clock_changes(year):
@@ -50,23 +62,25 @@ def clock_changes(year):
 
 @lru_cache
 def special_days(year):
-    """{date: (kind, name)} for one year. Sundays are left to the calendar."""
-    days = {d: (NOTE, name) for d, name in clock_changes(year).items()}
+    """Sorted [(date, kind, name)] for one year. Sundays are left to the calendar.
+
+    A date can appear more than once: a clock change can fall on Easter Day."""
+    days = [(d, CLOCK, name) for d, name in clock_changes(year).items()]
     for kind, category in CATEGORIES:
-        found = holidays.Sweden(years=year, categories=(category,),
-                                include_sundays=False, language="sv")
-        days.update((d, (kind, name)) for d, name in found.items())
-    return days
+        found = Sweden(years=year, categories=(category,),
+                       include_sundays=False, language="sv")
+        days += [(d, kind, name) for d, name in found.items()]
+    return sorted(days, key=lambda e: (e[0], PRIORITY.index(e[1])))
 
 
 def special(d):
-    return special_days(d.year).get(d)
+    """(kind that colours the day or None, [names]) for one date."""
+    found = [(kind, name) for day, kind, name in special_days(d.year) if day == d]
+    return (found[0][0] if found else None), [name for _, name in found]
 
 
 def upcoming(start, count):
-    found = []
-    for year in (start.year, start.year + 1):
-        found += sorted((d, kind, name) for d, (kind, name) in special_days(year).items() if d >= start)
+    found = [e for year in (start.year, start.year + 1) for e in special_days(year) if e[0] >= start]
     return found[:count]
 
 
@@ -82,11 +96,14 @@ CSS = """
 .other { color: #666666; }
 .red { color: #ff5555; }
 .eve { color: #ffaa55; }
-.other.red, .other.eve { color: #884444; }
-.note { text-decoration-line: underline; }
+.work { color: #ffdd55; }
+.other.red { color: #884444; }
+.other.eve { color: #885533; }
+.other.work { color: #887733; }
 .today { background-color: #285577; border: 1px solid #4c7899; color: #ffffff; font-weight: bold; }
 .legend-red { color: #ff5555; }
 .legend-eve { color: #ffaa55; }
+.legend-work { color: #ffdd55; }
 """
 
 
@@ -134,6 +151,7 @@ def popup():
         legend = Gtk.Box(spacing=14, margin_top=4)
         legend.append(label("■ red day", "legend-red"))
         legend.append(label("■ day off in practice", "legend-eve"))
+        legend.append(label("■ depends on workplace", "legend-work"))
         box.append(legend)
 
         today = date.today()
@@ -147,7 +165,7 @@ def popup():
         for row, (d, kind, name) in enumerate(upcoming(today, 7)):
             n = (d - today).days
             when = "today" if n == 0 else "tomorrow" if n == 1 else f"in {n} days"
-            coming.attach(label(f"{d:%a %-d %b}", kind if kind != NOTE else "dim"), 0, row, 1, 1)
+            coming.attach(label(f"{d:%a %-d %b}", kind if kind != CLOCK else "dim"), 0, row, 1, 1)
             coming.attach(label(name), 1, row, 1, 1)
             coming.attach(label(when, "dim"), 2, row, 1, 1)
         box.append(coming)
@@ -161,20 +179,19 @@ def popup():
             for (week, days), dates in zip(cells, weeks):
                 week.set_label(str(dates[0].isocalendar().week))
                 for cell, d in zip(days, dates):
-                    for c in ("other", RED, EVE, NOTE, "today"):
+                    for c in ("other", RED, EVE, WORK, "today"):
                         cell.remove_css_class(c)
                     cell.set_label(str(d.day))
-                    info = special(d)
-                    kind = info[0] if info else None
-                    if d.weekday() == 6 and kind != RED:
+                    kind, names = special(d)
+                    if d.weekday() == 6:
                         kind = RED
-                    if kind:
+                    if kind and kind != CLOCK:
                         cell.add_css_class(kind)
                     if d.month != first.month:
                         cell.add_css_class("other")
                     if d == today:
                         cell.add_css_class("today")
-                    cell.set_tooltip_text(info[1] if info else None)
+                    cell.set_tooltip_text("\n".join(names) or None)
 
         def move(step):
             m = state["month"]
@@ -210,8 +227,8 @@ def popup():
 
 def print_list():
     for year in (date.today().year, date.today().year + 1):
-        for d, (kind, name) in sorted(special_days(year).items()):
-            print(f"{d:%a %Y-%m-%d}  {kind:4}  {name}")
+        for d, kind, name in special_days(year):
+            print(f"{d:%a %Y-%m-%d}  {kind:5}  {name}")
 
 
 if __name__ == "__main__":
