@@ -204,6 +204,7 @@ Delete this file when the list is done.
   - Sway runs the XDG autostart entries, as Plasma does, through sway-systemd's own snippet: once the bar's tray is up, it starts `sway-xdg-autostart.target`, which pulls in the units systemd generates from the entries. Fedora ships the snippet but leaves it out; the Sway config includes it.
   - One list for both sessions, and apps' own "start at login" settings work in Sway. A package that adds an entry starts in Sway too; `systemctl --user list-units 'app-*@autostart.service'` shows what runs.
   - kDrive and qBittorrent are tracked. abrt-applet (crashes), seapplet (SELinux denials) and geoclue's agent (location access for apps, Fedora's default outside GNOME) run as in Plasma.
+  - This PC has no Wi-Fi, so GeoClue could only guess from the IP address (25 km). `/etc/geolocation` gives it the PC's fixed position for its static source: owned by the `geoclue` user, mode 600, and not tracked, since it says where the PC is. Browsers still ask each site before sharing it.
   - Hidden in both sessions by `Hidden=true` files in `~/.config/autostart`: KDE Connect (no phone paired), snap userd (no snap apps), xwaylandvideobridge (no X11 app shares the screen), kclockd and Plasma Mobile's spacebar (left over from the Plasma install). Removing their packages is for items 48 and 53.
   - The usual alternatives were `exec` lines in the Sway config (a second list, ignores the apps' settings, races the tray) and dex (no wait for the tray, not installed). uwsm does the same as sway-systemd but would replace it.
 
