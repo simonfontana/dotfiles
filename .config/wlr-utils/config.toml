@@ -1,0 +1,7 @@
+# wlr-utils (wlr-chooser, the screen-sharing picker); every setting is in docs/config.toml
+# of https://github.com/sjourdois/wlr-utils.
+
+[theme]
+# Without a font it has none: egui 0.38 no longer embeds its own, and the CJK
+# fallback it looks for isn't installed, so every letter is a square.
+font = "sans-serif"

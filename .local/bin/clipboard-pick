@@ -1,9 +1,18 @@
 #!/bin/sh
 # Pick an earlier copy from cliphist's history and copy it again.
 
-# Escape leaves the clipboard as it was; so does typed text that matches no
-# entry, which would otherwise copy nothing over it.
-entry=$(cliphist list | wmenu) || exit
+# Each line is "ID<tab>text"; fuzzel shows the text and prints the whole line,
+# which cliphist decode needs. --only-match: Return on typed text that matches
+# no entry does nothing. 100 characters is where cliphist cuts its previews.
+#
+# A browser's image copy also offers the image as HTML, an <img> tag, which
+# the text watcher stores next to the image; those lines are left out.
+entry=$(cliphist list \
+    | grep -v '^[0-9]*	<meta http-equiv=' \
+    | fuzzel --dmenu --only-match --with-nth='{2..}' --width=100) || exit
+
+# Escape prints nothing, and Shift+Return prints the typed text anyway; either
+# would copy nothing over the clipboard, so it stays as it was.
 case $entry in
     [0-9]*"	"*) ;;
     *) exit 1 ;;

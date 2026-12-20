@@ -1,0 +1,9 @@
+# xdg-desktop-portal-wlr: screen sharing in Sway; see man 5 xdg-desktop-portal-wlr.
+
+[screencast]
+# Its default picker is slurp, the first it finds, which can only pick a whole
+# monitor. wlr-chooser shows live previews of every monitor and window instead.
+# cargo installs it (bootstrap); the portal runs the command through sh, and
+# ~/.cargo/bin isn't on systemd's PATH.
+chooser_type=simple
+chooser_cmd=$HOME/.cargo/bin/wlr-chooser

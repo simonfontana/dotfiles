@@ -172,7 +172,7 @@ Delete this file when the list is done.
   - lxqt-policykit, which the Fedora Sway Spin uses, was the alternative. If item 48 removes plasma-workspace, which pulls in polkit-kde, switch to it. polkit-gnome isn't packaged in Fedora any more.
 - [x] 28. Screen sharing: portals, the Teams cursor hack
   - Works with no config of our own. Fedora's `sway-portals.conf` sends screen sharing to xdg-desktop-portal-wlr, and its default picker, slurp, asks you to click the screen to share. Tested with a WebRTC page in Firefox.
-  - Sharing a single window needs a menu picker such as wmenu instead of slurp; that waits for the launcher (item 37).
+  - Settled later: slurp can only pick a whole monitor, so wlr-chooser replaced it at item 37 to share single windows too.
   - The Teams cursor hack is dropped: it isn't needed any more, and `find-cursor` is X11 only.
 - [x] 29. Network applet
   - None on this machine: one wired connection, no Wi-Fi and no VPN, and NetworkManager connects it on its own. `nmcli` handles the rare change; `nmtui` can be installed when a menu is wanted.
@@ -189,8 +189,9 @@ Delete this file when the list is done.
   - The night light's state in the bar is for item 36; a tray icon of our own was rejected.
   - Settled later: a panel from the bar (item 36) can also warm the screen now, outside the schedule. wlsunset has no tray icon or menu, and gammastep's tray icon only turns its schedule on and off, so neither would have done it.
 - [x] 32. Clipboard
-  - cliphist, from Fedora, keeps a history of what was copied, text and images; `$mod+c` lists it in wmenu, and the pick is copied again. i3 had no clipboard manager; Plasma has Klipper.
+  - cliphist, from Fedora, keeps a history of what was copied, text and images; `$mod+c` lists it in fuzzel (item 37), and the pick is copied again. i3 had no clipboard manager; Plasma has Klipper.
   - Its user unit runs `wl-paste --watch cliphist store`, wanted by `sway-session.target`, and empties the history at each login.
+  - Settled later: one watcher for text and one for images. A single watcher stored a browser's image copy as the HTML it also offers, an `<img>` tag, and never the image.
   - Copies marked as secret aren't stored: Firefox (so Zen) marks its saved passwords and everything copied in private windows. Password managers in a web extension can't mark theirs, hence the wipe.
   - A copy still disappears from Ctrl+V when its app closes; pick it from the history instead. wl-clip-persist, the usual fix, was skipped: not packaged, and its README warns about Inkscape and GTK text selection.
   - clipman (text only, its persistence breaks images and rich text) and CopyQ (full GUI, no global keys on Wayland) were the alternatives.
@@ -225,8 +226,15 @@ Delete this file when the list is done.
   - Weather comes from MET Norway (yr.no's forecast) rather than wttr.in, cached until its Expires header.
   - Waybar's stock stylesheet gives every module its own background colour; ours copies swaybar's look instead. Colours are for items 42 and 55.
   - Left out: window title, power menu (`$mod+Shift+e` does it), GameMode (no game uses it), an idle-inhibit button (apps already keep the screen awake, item 25), bluetooth (blueman's tray icon), keyboard layout.
-- [ ] 37. Launcher
-  - The clipboard menu (`$mod+c`, item 32) is stock wmenu for now; choose its look here.
+- [x] 37. Launcher
+  - fuzzel, from Fedora, replaces wmenu: `$mod+d` lists the installed apps with their icons, and the most used rise to the top. i3 ran `rofi -show run`, the commands on the PATH, which misses Flatpak apps.
+  - rofi now supports Wayland itself (2.0, in Fedora) and has the most features, but was the old setup's tool rather than a choice; Walker, anyrun and tofi aren't packaged, and wofi is barely maintained. fuzzel is from foot's author and draws text the same way.
+  - Stock layout: the middle of the screen, 30 characters wide, fuzzel's font size; 10 lines instead of 15, Breeze icons instead of Adwaita, and apps limited to other desktops (`OnlyShowIn`, `NotShowIn`) hidden, as Plasma's menu does. Without that, Plasma's System Settings shows next to "KDE System Settings", its twin for other desktops.
+  - Its stock colours are light Solarized, a big bright box on the OLED; Sway's own dark colours stand in until items 42 and 55.
+  - The clipboard menu (`$mod+c`, item 32) uses fuzzel too, 100 characters wide, where cliphist cuts its previews; the HTML a browser's image copy also offers is left out of the list. Thumbnails of copied images were tried and rejected: fuzzel draws them one text line tall.
+  - Screen sharing picks its source in wlr-chooser instead of slurp (item 28): live previews of the monitor and of every window, on any workspace. A fuzzel list worked, but every terminal was just "foot". Not packaged, so the bootstrap builds it with cargo from crates.io, version pinned; one maintainer, first released in June 2026.
+  - wlr-chooser draws no text unless a font is set: it relies on egui's built-in fonts, which egui 0.38 no longer includes by default, or on a CJK font, which isn't installed. `~/.config/wlr-utils/config.toml` sets `sans-serif`.
+  - A shared window shows no mouse pointer; a shared monitor does. The portal asks for it, but wlroots 0.20 draws it only into monitor captures. Share the monitor when the pointer matters.
 - [ ] 38. Volume keys
 - [ ] 39. Media keys
 - [ ] 40. Brightness keys (laptop only)

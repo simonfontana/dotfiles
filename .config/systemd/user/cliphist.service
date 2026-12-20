@@ -10,7 +10,14 @@ ConditionEnvironment=WAYLAND_DISPLAY
 # can't mark their copies as secret, so each session starts with it empty.
 # Firefox's own password copies are marked and never stored.
 ExecStartPre=-/usr/bin/cliphist wipe
-ExecStart=/usr/bin/wl-paste --watch /usr/bin/cliphist store
+# One watcher per kind, as cliphist's README suggests: a single watcher stores
+# only the text an image copy also offers, such as a browser's <img> HTML.
+# Copying text runs only the first, an image only the second. If either one
+# exits, the unit stops and systemd ends the other.
+ExecStart=/usr/bin/bash -c '\
+    /usr/bin/wl-paste --type text --watch /usr/bin/cliphist store & \
+    /usr/bin/wl-paste --type image --watch /usr/bin/cliphist store & \
+    wait -n'
 Restart=on-failure
 
 [Install]

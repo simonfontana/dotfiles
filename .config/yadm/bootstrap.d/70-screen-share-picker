@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# wlr-chooser, the screen-sharing picker with live previews. Fedora doesn't
+# package it, so cargo builds it from crates.io; it also installs wlr-switcher
+# and wlr-overlayd, which aren't used.
+
+set -euo pipefail
+
+version=1.12.2
+
+if [[ $(~/.cargo/bin/wlr-chooser --version 2>/dev/null) != "wlr-chooser $version" ]]; then
+    cargo install --locked --force --version "$version" wlr-chooser
+fi
