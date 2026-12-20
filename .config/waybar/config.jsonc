@@ -93,14 +93,16 @@
         "on-click": "weather popup"
     },
 
-    // Shown while wlsunset runs. Its unit signals Waybar when it starts or
-    // stops, whether by $mod+n, a click here or nightlight-gamewatch.
+    // The night light: grey when off, orange when forced to night. A click
+    // opens a panel to turn it off, follow the schedule or warm the screen
+    // now (~/.local/bin/nightlight). wlsunset's unit signals Waybar when it
+    // starts or stops, whether by $mod+n, the panel or nightlight-gamewatch.
     "custom/nightlight": {
-        "exec": "case $(systemctl --user show -P ActiveState wlsunset) in active|activating) echo 󰖔;; esac",
+        "exec": "nightlight bar",
+        "return-type": "json",
         "interval": "once",
         "signal": 8,
-        "tooltip": false,
-        "on-click": "systemctl --user is-active -q wlsunset && systemctl --user stop wlsunset || systemctl --user start wlsunset"
+        "on-click": "nightlight popup"
     },
 
     // swaync: a click opens the panel, a right-click toggles do-not-disturb

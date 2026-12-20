@@ -75,6 +75,11 @@ tooltip label {
     color: #ff5555;
 }
 
-#wireplumber.muted {
+#wireplumber.muted,
+#custom-nightlight.off {
     color: #888888;
+}
+
+#custom-nightlight.night {
+    color: #ffaa55;
 }

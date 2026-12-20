@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""The night light (wlsunset's user unit) for Waybar.
+
+    nightlight bar      one line of Waybar JSON: the icon, coloured by mode
+    nightlight popup    opens a small panel under the bar; run again to close
+
+Three modes: off (the unit stopped, so Sway has the screen's colours), the
+schedule in the unit's ExecStart, and night now. Night now is wlsunset's own
+forced low temperature, reached with SIGUSR1, which cycles forced high,
+forced low and back to the schedule. wlsunset can't be asked for its mode, so
+it's read from what this run of it has written to the journal. A restart, by
+$mod+n or nightlight-gamewatch, goes back to the schedule.
+"""
+
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+UNIT = "wlsunset.service"
+OFF, SCHEDULE, DAY, NIGHT = "off", "schedule", "day", "night"
+DESCRIBE = {OFF: "Off", SCHEDULE: "Following the schedule",
+            DAY: "Forced day", NIGHT: "Night now, until changed"}
+
+
+# --- wlsunset ---------------------------------------------------------------
+
+def systemctl(*args):
+    return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True).stdout.strip()
+
+
+def main_pid():
+    """wlsunset's PID, or 0 when the unit isn't running."""
+    if systemctl("show", "-P", "ActiveState", UNIT) not in ("active", "activating"):
+        return 0
+    return int(systemctl("show", "-P", "MainPID", UNIT) or 0)
+
+
+def state():
+    """(mode, temperature in K or None), from this run's journal lines."""
+    pid = main_pid()
+    if not pid:
+        return OFF, None
+    lines = subprocess.run(["journalctl", "--user", "-b", f"_PID={pid}", "-o", "cat"],
+                           capture_output=True, text=True).stdout.splitlines()
+    mode, temp = SCHEDULE, None
+    for line in lines:
+        if m := re.fullmatch(r"setting temperature to (\d+) K", line):
+            temp = int(m[1])
+        elif line == "forcing high temperature":
+            mode = DAY
+        elif line == "forcing low temperature":
+            mode = NIGHT
+        elif line == "disabling forced temperature":
+            mode = SCHEDULE
+    return mode, temp
+
+
+def wait(check, timeout=3.0):
+    end = time.monotonic() + timeout
+    while not check():
+        if time.monotonic() > end:
+            return False
+        time.sleep(0.05)
+    return True
+
+
+def catches_usr1(pid):
+    """True once wlsunset handles SIGUSR1; before that the signal would kill it."""
+    try:
+        status = Path(f"/proc/{pid}/status").read_text()
+    except OSError:
+        return False
+    caught = int(re.search(r"^SigCgt:\s*([0-9a-f]+)", status, re.M)[1], 16)
+    return bool(caught & (1 << (signal.SIGUSR1 - 1)))
+
+
+def set_mode(target):
+    if target == OFF:
+        systemctl("stop", UNIT)
+        return
+    if not main_pid():
+        systemctl("start", UNIT)
+    pid = main_pid()
+    if not pid or not wait(lambda: catches_usr1(pid)):
+        return
+    # At most two steps round the cycle; each waits for wlsunset to say it
+    # changed, since a second signal sent before it handles the first is lost.
+    for _ in range(2):
+        mode = state()[0]
+        if mode == target:
+            break
+        os.kill(pid, signal.SIGUSR1)
+        wait(lambda: state()[0] != mode)
+    subprocess.run(["pkill", "-RTMIN+8", "-x", "waybar"])
+
+
+def schedule():
+    """The unit's times, as one line, from its ExecStart."""
+    argv = re.search(r"argv\[\]=(.*?) ;", systemctl("show", "-P", "ExecStart", UNIT))
+    args = argv[1].split() if argv else []
+    opt = {a: b for a, b in zip(args, args[1:]) if a.startswith("-")}
+    try:
+        sunset, sunrise = opt["-s"], opt["-S"]
+        minutes = int(opt.get("-d", 3600)) // 60
+        low, high = opt.get("-t", "4000"), opt.get("-T", "6500")
+    except KeyError:
+        return "Schedule: see wlsunset's unit"
+    h, m = map(int, sunset.split(":"))
+    full = f"{(h * 60 + m + minutes) // 60 % 24:02d}:{(m + minutes) % 60:02d}"
+    return f"Warms from {sunset} ({low} K by {full}), {high} K again by {sunrise}"
+
+
+# --- Waybar -----------------------------------------------------------------
+
+def bar():
+    mode, _ = state()
+    print(json.dumps({"text": "\U000f0594", "class": mode,
+                      "tooltip": f"Night light: {DESCRIBE[mode].lower()}"}))
+
+
+# --- Popup ------------------------------------------------------------------
+
+CSS = """
+.mode { padding: 2px 12px; min-height: 0; background: none; border: 1px solid #666666;
+        box-shadow: none; color: #ffffff; }
+.mode:hover { background-color: #5f676a; }
+.mode.current { background-color: #285577; border-color: #4c7899; font-weight: bold; }
+"""
+
+
+def popup():
+    sys.dont_write_bytecode = True  # no __pycache__ next to the shared module
+    sys.path.insert(0, str(Path.home() / ".local/lib/waybar"))
+    import popup as card
+    from popup import label
+
+    def build(box):
+        from gi.repository import Gtk
+
+        box.append(label("Night light", "heading"))
+        big = label("", "big")
+        box.append(big)
+        line = label("", "dim")
+        box.append(line)
+
+        buttons = {}
+        row = Gtk.Box(spacing=6, margin_top=6)
+        for mode, text in ((OFF, "Off"), (SCHEDULE, "Schedule"), (NIGHT, "Night now")):
+            b = Gtk.Button(label=text)
+            b.add_css_class("mode")
+            b.connect("clicked", lambda _, m=mode: (set_mode(m), show()))
+            row.append(b)
+            buttons[mode] = b
+        box.append(row)
+        box.append(label(schedule(), "footer"))
+
+        def show():
+            mode, temp = state()
+            big.set_label("Off" if mode == OFF else f"{temp} K" if temp else "…")
+            line.set_label(DESCRIBE[mode])
+            for m, b in buttons.items():
+                (b.add_css_class if m == mode else b.remove_css_class)("current")
+
+        show()
+
+    card.run("org.dotfiles.NightlightPopup", build, css=CSS)
+
+
+if __name__ == "__main__":
+    {"bar": bar, "popup": popup}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: sys.exit(__doc__))()
