@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Weather for Waybar, from MET Norway (the forecast behind yr.no).
+
+    weather bar     one line of Waybar JSON: an icon and the temperature
+    weather popup   opens a small forecast under the bar; run again to close
+
+Both read the same cached forecast and only download it again once MET
+Norway's Expires header has passed, as its terms ask.
+"""
+
+import email.utils
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+PLACE = "Gothenburg"
+LAT, LON = 57.7089, 11.9746  # MET Norway wants at most 4 decimals
+URL = f"https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={LAT}&lon={LON}"
+USER_AGENT = "sway-waybar-weather/1.0"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "weather" / "forecast.json"
+
+
+# --- Forecast ---------------------------------------------------------------
+
+def load_cache():
+    try:
+        return json.loads(CACHE.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def fetch():
+    """The forecast's timeseries, downloaded again only when it has expired."""
+    cached = load_cache()
+    if cached and time.time() < cached["expires"]:
+        return cached["forecast"]["properties"]["timeseries"]
+
+    headers = {"User-Agent": USER_AGENT}
+    if cached:
+        headers["If-Modified-Since"] = cached["last_modified"]
+    try:
+        with urllib.request.urlopen(urllib.request.Request(URL, headers=headers), timeout=10) as r:
+            forecast = json.load(r)
+            last_modified = r.headers.get("Last-Modified", "")
+            expires = r.headers.get("Expires")
+    except urllib.error.HTTPError as e:
+        if e.code != 304 or not cached:
+            return cached["forecast"]["properties"]["timeseries"] if cached else None
+        forecast, last_modified = cached["forecast"], cached["last_modified"]
+        expires = e.headers.get("Expires")
+    except (urllib.error.URLError, OSError, ValueError):
+        return cached["forecast"]["properties"]["timeseries"] if cached else None
+
+    expires_at = (email.utils.parsedate_to_datetime(expires).timestamp()
+                  if expires else time.time() + 1800)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps({"forecast": forecast, "last_modified": last_modified,
+                                 "expires": expires_at}))
+    return forecast["properties"]["timeseries"]
+
+
+def when(entry):
+    return datetime.fromisoformat(entry["time"].replace("Z", "+00:00")).astimezone()
+
+
+def current(series):
+    """The entry for the hour we're in."""
+    now = datetime.now(timezone.utc)
+    past = [e for e in series if when(e) <= now]
+    return past[-1] if past else series[0]
+
+
+def symbol(entry, period="next_1_hours"):
+    for p in (period, "next_1_hours", "next_6_hours", "next_12_hours"):
+        if p in entry["data"]:
+            return entry["data"][p]["summary"]["symbol_code"]
+    return "cloudy"
+
+
+def precipitation(entry, period="next_1_hours"):
+    return entry["data"].get(period, {}).get("details", {}).get("precipitation_amount", 0.0)
+
+
+def temperature(entry):
+    return entry["data"]["instant"]["details"]["air_temperature"]
+
+
+def days(series, count=6):
+    """Per local day: weekday, symbol around noon, max, min, precipitation."""
+    result = OrderedDict()
+    covered_until = None
+    for e in series:
+        t = when(e)
+        day = result.setdefault(t.date(), {"temps": [], "rain": 0.0, "symbol": None, "noon": 99})
+        day["temps"].append(temperature(e))
+        # Hourly entries come first and 6-hourly ones later; count each hour once.
+        if covered_until is None or t >= covered_until:
+            if "next_1_hours" in e["data"]:
+                day["rain"] += precipitation(e)
+                covered_until = t + timedelta(hours=1)
+            elif "next_6_hours" in e["data"]:
+                day["rain"] += precipitation(e, "next_6_hours")
+                covered_until = t + timedelta(hours=6)
+        # The day's symbol is the 6-hour one closest to noon.
+        if abs(t.hour - 12) < day["noon"]:
+            day["symbol"], day["noon"] = symbol(e, "next_6_hours"), abs(t.hour - 12)
+    out = []
+    for date, d in list(result.items())[:count]:
+        out.append((date, d["symbol"], max(d["temps"]), min(d["temps"]), d["rain"]))
+    return out
+
+
+# --- Words and icons --------------------------------------------------------
+
+NAMES = {
+    "clearsky": "Clear", "fair": "Fair", "partlycloudy": "Partly cloudy",
+    "cloudy": "Cloudy", "fog": "Fog",
+}
+
+
+def describe(code):
+    base = code.split("_")[0]
+    if base in NAMES:
+        return NAMES[base]
+    m = re.fullmatch(r"(lights?|heavy)?(rain|sleet|snow)(showers)?(andthunder)?", base)
+    if not m:
+        return base
+    strength, kind, showers, thunder = m.groups()
+    words = [{"light": "Light", "lights": "Light", "heavy": "Heavy"}.get(strength, ""),
+             kind if strength else kind.capitalize(),
+             "showers" if showers else "",
+             "and thunder" if thunder else ""]
+    return " ".join(w for w in words if w)
+
+
+def icon_name(code):
+    """An Adwaita symbolic icon, which takes the text colour."""
+    base, night = code.split("_")[0], code.endswith("_night")
+    if "thunder" in base:
+        name = "weather-storm"
+    elif "snow" in base or "sleet" in base:
+        name = "weather-snow"
+    elif "rain" in base:
+        name = "weather-showers" if "heavy" in base or base == "rain" else "weather-showers-scattered"
+    elif base == "fog":
+        name = "weather-fog"
+    elif base == "cloudy":
+        name = "weather-overcast"
+    elif base in ("fair", "partlycloudy"):
+        name = "weather-few-clouds-night" if night else "weather-few-clouds"
+    else:
+        name = "weather-clear-night" if night else "weather-clear"
+    return name + "-symbolic"
+
+
+def glyph(code):
+    """A Symbols Nerd Font glyph for the bar."""
+    base, night = code.split("_")[0], code.endswith("_night")
+    if "thunder" in base:
+        return "\U000f067e"
+    if "sleet" in base:
+        return "\U000f067f"
+    if "snow" in base:
+        return "\U000f0598"
+    if "rain" in base:
+        return "\U000f0596" if "heavy" in base else "\U000f0597"
+    if base == "fog":
+        return "\U000f0591"
+    if base == "cloudy":
+        return "\U000f0590"
+    if base in ("fair", "partlycloudy"):
+        return "\U000f0f31" if night else "\U000f0595"
+    return "\U000f0594" if night else "\U000f0599"
+
+
+def compass(degrees):
+    return ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][round(degrees / 45) % 8]
+
+
+# --- Waybar -----------------------------------------------------------------
+
+def bar():
+    series = fetch()
+    if not series:
+        print(json.dumps({"text": "", "tooltip": "No forecast"}))
+        return
+    now = current(series)
+    code = symbol(now)
+    print(json.dumps({"text": f"{glyph(code)} {temperature(now):.0f}°C",
+                      "tooltip": f"{describe(code)} in {PLACE}"}))
+
+
+# --- Popup ------------------------------------------------------------------
+
+def popup():
+    sys.dont_write_bytecode = True  # no __pycache__ next to the shared module
+    sys.path.insert(0, str(Path.home() / ".local/lib/waybar"))
+    import popup as card
+    from popup import label
+
+    def build(box):
+        from gi.repository import Gtk
+
+        def icon(code, size):
+            w = Gtk.Image.new_from_icon_name(icon_name(code))
+            w.set_pixel_size(size)
+            return w
+
+        series = fetch()
+        if not series:
+            box.append(label("No forecast: MET Norway can't be reached."))
+            return
+
+        now = current(series)
+        details = now["data"]["instant"]["details"]
+        code = symbol(now)
+
+        head = Gtk.Box(spacing=12)
+        head.append(icon(code, 48))
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        text.append(label(f"{temperature(now):.0f}°C", "big"))
+        text.append(label(f"{describe(code)} in {PLACE}"))
+        head.append(text)
+        box.append(head)
+        box.append(label(f"Wind {details['wind_speed']:.0f} m/s {compass(details['wind_from_direction'])}"
+                         f" · Rain {precipitation(now):.1f} mm this hour", "dim"))
+
+        box.append(label("Next 12 hours", "heading"))
+        hours = Gtk.Grid(column_spacing=14, row_spacing=2)
+        start = series.index(now)
+        for col, e in enumerate(series[start + 1:start + 13]):
+            hours.attach(label(when(e).strftime("%H"), "dim", xalign=0.5), col, 0, 1, 1)
+            hours.attach(icon(symbol(e), 20), col, 1, 1, 1)
+            hours.attach(label(f"{temperature(e):.0f}°", xalign=0.5), col, 2, 1, 1)
+            rain = precipitation(e)
+            if rain:
+                hours.attach(label(f"{rain:.1f}", "dim", xalign=0.5), col, 3, 1, 1)
+        box.append(hours)
+
+        box.append(label("Next days", "heading"))
+        daygrid = Gtk.Grid(column_spacing=14, row_spacing=4)
+        for row, (date, code, hi, lo, rain) in enumerate(days(series)):
+            name = "Today" if date == datetime.now().date() else date.strftime("%a %d")
+            daygrid.attach(label(name), 0, row, 1, 1)
+            daygrid.attach(icon(code, 20), 1, row, 1, 1)
+            daygrid.attach(label(f"{hi:.0f}° / {lo:.0f}°"), 2, row, 1, 1)
+            daygrid.attach(label(f"{rain:.1f} mm" if rain >= 0.1 else "", "dim"), 3, row, 1, 1)
+        box.append(daygrid)
+        box.append(label("Data: MET Norway", "footer"))
+
+    card.run("org.dotfiles.WeatherPopup", build, css=".big { font-size: 22pt; }")
+
+
+if __name__ == "__main__":
+    {"bar": bar, "popup": popup}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: sys.exit(__doc__))()

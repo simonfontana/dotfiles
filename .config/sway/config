@@ -278,14 +278,9 @@ bar {
     mode hide
     modifier Mod1
 
-    # When the status_command prints a new line to stdout, swaybar updates.
-    # The default just shows the current date and time.
-    status_command while date +'%Y-%m-%d %X'; do sleep 1; done
-
-    colors {
-        statusline #ffffff
-        background #323232
-    }
+    # Waybar draws the bar instead of swaybar; its modules are in
+    # ~/.config/waybar/config.jsonc. Sway still shows and hides it.
+    swaybar_command waybar
 }
 
 include /etc/sway/config.d/*

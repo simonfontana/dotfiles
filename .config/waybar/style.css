@@ -1,0 +1,80 @@
+/* Waybar's stock style.css gives every module its own background colour.
+   This one looks like swaybar did: one dark background, white text, and
+   swaybar's own colours for workspaces and the mode. Colour only marks a
+   state worth noticing. The palette is for items 42 and 55. */
+
+* {
+    font-family: monospace;
+    font-size: 10pt;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+window#waybar {
+    background-color: #323232;
+    color: #ffffff;
+}
+
+tooltip {
+    background-color: #222222;
+    border: 1px solid #666666;
+}
+
+tooltip label {
+    color: #ffffff;
+}
+
+/* Workspaces, in swaybar's colours */
+#workspaces button {
+    padding: 0 6px;
+    background-color: #222222;
+    color: #888888;
+    border: 1px solid #333333;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#workspaces button.visible {
+    background-color: #5f676a;
+    color: #ffffff;
+}
+
+#workspaces button.focused {
+    background-color: #285577;
+    color: #ffffff;
+    border-color: #4c7899;
+}
+
+#workspaces button.urgent {
+    background-color: #900000;
+    color: #ffffff;
+    border-color: #2f343a;
+}
+
+#workspaces button:hover {
+    background-color: #5f676a;
+}
+
+#mode {
+    padding: 0 6px;
+    background-color: #900000;
+    color: #ffffff;
+}
+
+/* Every module: same background, a little space between them */
+.modules-left > widget > *,
+.modules-right > widget > * {
+    padding: 0 6px;
+}
+
+/* States worth noticing */
+#custom-hardware.critical,
+#systemd-failed-units.degraded,
+#network.disconnected {
+    color: #ff5555;
+}
+
+#wireplumber.muted {
+    color: #888888;
+}

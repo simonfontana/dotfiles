@@ -1,0 +1,139 @@
+// Waybar, started by Sway as its bar (swaybar_command in ~/.config/sway/config).
+// Sway still decides when it shows: hidden until Alt is held.
+// Look: Waybar's stock /etc/xdg/waybar/style.css until items 42 and 55.
+{
+    "ipc": true,
+    "position": "top",
+
+    "modules-left": ["sway/workspaces", "sway/mode", "sway/scratchpad"],
+    "modules-right": [
+        "mpris",
+        "privacy",
+        "systemd-failed-units",
+        "custom/updates",
+        "network",
+        "wireplumber",
+        "custom/hardware",
+        "custom/weather",
+        "custom/nightlight",
+        "custom/notification",
+        "clock",
+        "tray"
+    ],
+
+    // Windows hidden in the scratchpad; shown only when there are any
+    "sway/scratchpad": {
+        "format": " {count}",
+        "show-empty": false,
+        "tooltip-format": "{app}: {title}"
+    },
+
+    "mpris": {
+        "format": "{status_icon} {dynamic}",
+        "status-icons": { "playing": "▶", "paused": "⏸", "stopped": "⏹" },
+        "dynamic-order": ["artist", "title"],
+        "dynamic-len": 50
+    },
+
+    // Lit while an app captures the screen or the microphone
+    "privacy": {
+        "modules": [
+            { "type": "screenshare" },
+            { "type": "audio-in" }
+        ]
+    },
+
+    // Hidden unless a system or user unit has failed; the tooltip lists them
+    "systemd-failed-units": {
+        "hide-on-ok": true,
+        "format": "✗ {nr_failed} failed",
+        "system": true,
+        "user": true
+    },
+
+    // Pending dnf and flatpak updates; hidden when there are none. A click
+    // installs them in a terminal, then counts again.
+    "custom/updates": {
+        "exec": "waybar-updates",
+        "return-type": "json",
+        "interval": 3600,
+        "signal": 9,
+        "on-click": "footclient -T updates -- sh -c 'sudo dnf upgrade; flatpak update; read -rp \"Done. Enter closes.\" _'; pkill -RTMIN+9 -x waybar"
+    },
+
+    "network": {
+        "interval": 2,
+        "format": "↓{bandwidthDownBytes} ↑{bandwidthUpBytes}",
+        "format-disconnected": "offline",
+        "tooltip-format": "{ifname} {ipaddr}"
+    },
+
+    "wireplumber": {
+        "format": " {volume}%",
+        "format-muted": "󰖁 muted",
+        "scroll-step": 5,
+        "on-click": "pavucontrol"
+    },
+
+    // CPU use; the tooltip has load, GPU, temperatures, memory and disk.
+    // On trial: a click opens a panel with graphs (~/.local/bin/hardware).
+    "custom/hardware": {
+        "exec": "waybar-hardware",
+        "return-type": "json",
+        "on-click": "hardware",
+        "format": " {}"
+    },
+
+    // On trial. MET Norway's forecast; a click opens a small forecast under
+    // the bar, and a click anywhere else or Escape closes it.
+    "custom/weather": {
+        "exec": "weather bar",
+        "return-type": "json",
+        "interval": 600,
+        "on-click": "weather popup"
+    },
+
+    // Shown while wlsunset runs. Its unit signals Waybar when it starts or
+    // stops, whether by $mod+n, a click here or nightlight-gamewatch.
+    "custom/nightlight": {
+        "exec": "case $(systemctl --user show -P ActiveState wlsunset) in active|activating) echo 󰖔;; esac",
+        "interval": "once",
+        "signal": 8,
+        "tooltip": false,
+        "on-click": "systemctl --user is-active -q wlsunset && systemctl --user stop wlsunset || systemctl --user start wlsunset"
+    },
+
+    // swaync: a click opens the panel, a right-click toggles do-not-disturb
+    "custom/notification": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "escape": true,
+        "tooltip": false,
+        "format": "{icon}",
+        "format-icons": {
+            "none": "",
+            "notification": "󱅫",
+            "inhibited-none": "",
+            "inhibited-notification": "󱅫",
+            "dnd-none": "",
+            "dnd-notification": "",
+            "dnd-inhibited-none": "",
+            "dnd-inhibited-notification": ""
+        },
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw"
+    },
+
+    // A click opens a month calendar with Sweden's red days
+    // (~/.local/bin/calendar); hovering gives the date and week number.
+    "clock": {
+        "interval": 1,
+        "format": "{:%Y-%m-%d %H:%M:%S}",
+        "tooltip-format": "{:%A %-d %B %Y · week %V}",
+        "on-click": "calendar"
+    },
+
+    "tray": {
+        "spacing": 8
+    }
+}

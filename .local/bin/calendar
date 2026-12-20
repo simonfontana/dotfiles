@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""A month calendar under the bar, with Sweden's red days.
+
+    calendar        opens the calendar; run it again to close it
+    calendar list   prints this year's and next year's special days
+
+Weeks start on Monday and use ISO week numbers, as in Sweden. Colours: red
+for Sundays and public holidays, orange for the eves most people have off,
+and an underline under other days worth knowing (half days, the bridge day
+after Ascension, clock changes). ‹ › or h/l change the month, k/j the year,
+Home or t goes back to this month, Escape closes.
+
+The days come from python-holidays (Fedora's python3-holidays), which keeps
+up with Swedish law; the clock changes come from the system's time zone data.
+"""
+
+import sys
+from calendar import Calendar, monthrange
+from datetime import date, datetime, timedelta
+from functools import lru_cache
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import holidays
+
+RED, EVE, NOTE = "red", "eve", "note"
+
+# python-holidays' categories for Sweden. "public" are the red days in the law
+# on public holidays; "de_facto" the eves most people have off (midsummer,
+# Christmas and New Year's Eve); "optional" half days and the bridge day.
+# Where a date is in more than one, the later kind here wins.
+CATEGORIES = ((NOTE, holidays.OPTIONAL), (EVE, holidays.DE_FACTO), (RED, holidays.PUBLIC))
+
+
+def clock_changes(year):
+    """Days the clocks change in Sweden, from the time zone database."""
+    zone = ZoneInfo("Europe/Stockholm")
+    changes = {}
+    d = date(year, 1, 1)
+    while d.year == year:
+        before = datetime(d.year, d.month, d.day, tzinfo=zone).utcoffset()
+        after = datetime(d.year, d.month, d.day, 23, tzinfo=zone).utcoffset()
+        if after > before:
+            changes[d] = "Summer time starts: clocks go forward"
+        elif after < before:
+            changes[d] = "Summer time ends: clocks go back"
+        d += timedelta(1)
+    return changes
+
+
+@lru_cache
+def special_days(year):
+    """{date: (kind, name)} for one year. Sundays are left to the calendar."""
+    days = {d: (NOTE, name) for d, name in clock_changes(year).items()}
+    for kind, category in CATEGORIES:
+        found = holidays.Sweden(years=year, categories=(category,),
+                                include_sundays=False, language="sv")
+        days.update((d, (kind, name)) for d, name in found.items())
+    return days
+
+
+def special(d):
+    return special_days(d.year).get(d)
+
+
+def upcoming(start, count):
+    found = []
+    for year in (start.year, start.year + 1):
+        found += sorted((d, kind, name) for d, (kind, name) in special_days(year).items() if d >= start)
+    return found[:count]
+
+
+# --- Popup ------------------------------------------------------------------
+
+CSS = """
+.month { font-weight: bold; font-size: 12pt; }
+.nav { padding: 0 10px; min-height: 0; background: none; border: none; box-shadow: none;
+       color: #ffffff; font-size: 14pt; }
+.nav:hover { background-color: #5f676a; }
+.day { min-width: 34px; min-height: 26px; }
+.weekno { color: #888888; min-width: 30px; }
+.other { color: #666666; }
+.red { color: #ff5555; }
+.eve { color: #ffaa55; }
+.other.red, .other.eve { color: #884444; }
+.note { text-decoration-line: underline; }
+.today { background-color: #285577; border: 1px solid #4c7899; color: #ffffff; font-weight: bold; }
+.legend-red { color: #ff5555; }
+.legend-eve { color: #ffaa55; }
+"""
+
+
+def popup():
+    sys.dont_write_bytecode = True  # no __pycache__ next to the shared module
+    sys.path.insert(0, str(Path.home() / ".local/lib/waybar"))
+    import popup as card
+    from popup import label
+
+    state = {"month": date.today().replace(day=1)}
+
+    def build(box):
+        from gi.repository import Gdk, Gtk
+
+        def nav(text, step):
+            b = Gtk.Button(label=text)
+            b.add_css_class("nav")
+            b.connect("clicked", lambda _: move(step))
+            return b
+
+        header = Gtk.Box(spacing=6)
+        title = label("", "month", xalign=0.5)
+        title.set_hexpand(True)
+        header.append(nav("‹", -1))
+        header.append(title)
+        header.append(nav("›", 1))
+        box.append(header)
+
+        grid = Gtk.Grid(column_spacing=2, row_spacing=2, margin_top=6)
+        box.append(grid)
+        for col, name in enumerate(["v", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]):
+            grid.attach(label(name, "weekno" if col == 0 else "dim",
+                              "red" if col == 7 else "dim", xalign=0.5), col, 0, 1, 1)
+        cells = []
+        for row in range(6):
+            week = label("", "weekno", xalign=0.5)
+            grid.attach(week, 0, row + 1, 1, 1)
+            days = []
+            for col in range(7):
+                cell = label("", "day", xalign=0.5)
+                grid.attach(cell, col + 1, row + 1, 1, 1)
+                days.append(cell)
+            cells.append((week, days))
+
+        legend = Gtk.Box(spacing=14, margin_top=4)
+        legend.append(label("■ red day", "legend-red"))
+        legend.append(label("■ day off in practice", "legend-eve"))
+        box.append(legend)
+
+        today = date.today()
+        iso = today.isocalendar()
+        days_in_year = 366 if monthrange(today.year, 2)[1] == 29 else 365
+        box.append(label(f"{today:%A %-d %B %Y} · week {iso.week} · "
+                         f"day {today.timetuple().tm_yday} of {days_in_year}", "heading"))
+
+        box.append(label("Coming up", "heading"))
+        coming = Gtk.Grid(column_spacing=14, row_spacing=2)
+        for row, (d, kind, name) in enumerate(upcoming(today, 7)):
+            n = (d - today).days
+            when = "today" if n == 0 else "tomorrow" if n == 1 else f"in {n} days"
+            coming.attach(label(f"{d:%a %-d %b}", kind if kind != NOTE else "dim"), 0, row, 1, 1)
+            coming.attach(label(name), 1, row, 1, 1)
+            coming.attach(label(when, "dim"), 2, row, 1, 1)
+        box.append(coming)
+
+        def show():
+            first = state["month"]
+            title.set_label(f"{first:%B %Y}")
+            weeks = Calendar(firstweekday=0).monthdatescalendar(first.year, first.month)
+            while len(weeks) < 6:   # always six rows, so the card keeps its size
+                weeks.append([d + timedelta(7) for d in weeks[-1]])
+            for (week, days), dates in zip(cells, weeks):
+                week.set_label(str(dates[0].isocalendar().week))
+                for cell, d in zip(days, dates):
+                    for c in ("other", RED, EVE, NOTE, "today"):
+                        cell.remove_css_class(c)
+                    cell.set_label(str(d.day))
+                    info = special(d)
+                    kind = info[0] if info else None
+                    if d.weekday() == 6 and kind != RED:
+                        kind = RED
+                    if kind:
+                        cell.add_css_class(kind)
+                    if d.month != first.month:
+                        cell.add_css_class("other")
+                    if d == today:
+                        cell.add_css_class("today")
+                    cell.set_tooltip_text(info[1] if info else None)
+
+        def move(step):
+            m = state["month"]
+            index = m.year * 12 + m.month - 1 + step
+            state["month"] = date(index // 12, index % 12 + 1, 1)
+            show()
+
+        def scrolled(controller, dx, dy):
+            move(1 if dy > 0 else -1)
+            return True
+        scroll = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
+        scroll.connect("scroll", scrolled)
+        grid.add_controller(scroll)
+
+        state["move"], state["show"] = move, show
+        state["keys"] = {Gdk.KEY_Left: -1, Gdk.KEY_h: -1, Gdk.KEY_Right: 1, Gdk.KEY_l: 1,
+                         Gdk.KEY_Up: -12, Gdk.KEY_k: -12, Gdk.KEY_Down: 12, Gdk.KEY_j: 12}
+        state["home"] = {Gdk.KEY_Home, Gdk.KEY_t}
+        show()
+
+    def on_key(keyval):
+        if keyval in state["keys"]:
+            state["move"](state["keys"][keyval])
+            return True
+        if keyval in state["home"]:
+            state["month"] = date.today().replace(day=1)
+            state["show"]()
+            return True
+        return False
+
+    card.run("org.dotfiles.CalendarPopup", build, css=CSS, on_key=on_key)
+
+
+def print_list():
+    for year in (date.today().year, date.today().year + 1):
+        for d, (kind, name) in sorted(special_days(year).items()):
+            print(f"{d:%a %Y-%m-%d}  {kind:4}  {name}")
+
+
+if __name__ == "__main__":
+    {"": popup, "list": print_list}.get(sys.argv[1] if len(sys.argv) > 1 else "",
+                                        lambda: sys.exit(__doc__))()

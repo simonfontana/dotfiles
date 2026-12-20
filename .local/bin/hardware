@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""A small hardware panel under the bar: CPU, GPU, memory and disks.
+
+    hardware        opens the panel; run it again to close it
+
+Waybar's hardware module (~/.local/bin/waybar-hardware) keeps the last five
+minutes of CPU and GPU use, which the graphs show. The rest is read here,
+every second while the panel is open. It closes on Escape or a click
+anywhere outside it, as the weather popup does.
+"""
+
+import os
+import sys
+import time
+from pathlib import Path
+
+GPU = Path("/sys/bus/pci/devices/0000:03:00.0")
+GPU_NAME = "Radeon RX 9070 XT"
+CPU_HWMON = Path("/sys/devices/pci0000:00/0000:00:18.3/hwmon")  # k10temp
+HISTORY = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "waybar-hardware.history"
+HISTORY_SECONDS = 300
+
+ACCENT = (0.42, 0.62, 0.77)   # a lighter shade of Sway's focused-window blue
+CRITICAL = (1.0, 0.33, 0.33)
+TRACK = (0.16, 0.16, 0.16)
+
+
+# --- Reading the hardware ---------------------------------------------------
+
+def read(path, default=None):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return default
+
+
+def number(path, default=0):
+    value = read(path)
+    try:
+        return int(value) if value is not None else default
+    except ValueError:
+        return default
+
+
+def hwmon(device):
+    """A device's hwmon folder; its number changes between boots."""
+    d = Path(device)
+    found = sorted(d.glob("hwmon[0-9]*")) + sorted(d.glob("hwmon/hwmon[0-9]*"))
+    return found[0] if found else None
+
+
+def cpu_name():
+    for line in Path("/proc/cpuinfo").read_text().splitlines():
+        if line.startswith("model name"):
+            return line.split(":", 1)[1].replace("Processor", "").split("-Core")[0] \
+                .rsplit(" ", 1)[0].strip()
+    return "CPU"
+
+
+def cpu_times():
+    """Per thread: (busy, total) jiffies."""
+    times = []
+    for line in Path("/proc/stat").read_text().splitlines():
+        if line.startswith("cpu") and line[3].isdigit():
+            v = [int(x) for x in line.split()[1:9]]
+            idle = v[3] + v[4]
+            times.append((sum(v) - idle, sum(v)))
+    return times
+
+
+def cpu_clock_ghz():
+    freqs = [number(p) for p in Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpufreq/scaling_cur_freq")]
+    return max(freqs) / 1e6 if freqs else 0
+
+
+def memory():
+    info = {}
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        key, value = line.split(":", 1)
+        info[key] = int(value.split()[0]) * 1024
+    return (info["MemTotal"] - info["MemAvailable"], info["MemTotal"],
+            info["SwapTotal"] - info["SwapFree"], info["SwapTotal"])
+
+
+def disks():
+    """Mounted NVMe and SATA partitions, each once, with the drive's temperature."""
+    seen, result = set(), []
+    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+        fields, rest = line.split(" - ", 1)
+        mountpoint = fields.split()[4]
+        source = rest.split()[1]
+        if not source.startswith(("/dev/nvme", "/dev/sd")) or source in seen \
+                or mountpoint.startswith("/boot"):
+            continue
+        seen.add(source)
+        part = Path("/sys/class/block") / Path(source).name
+        drive = part.resolve().parent.name
+        st = os.statvfs(mountpoint)
+        used = (st.f_blocks - st.f_bfree) * st.f_frsize
+        total = st.f_blocks * st.f_frsize
+        temp = None
+        controller = Path("/sys/block") / drive / "device"
+        mon = hwmon(controller)
+        if mon:
+            temp = number(mon / "temp1_input") // 1000
+        model = read(controller / "model", drive)
+        result.append((mountpoint, used, total, temp, model))
+    return result
+
+
+def history():
+    rows = []
+    for line in (read(HISTORY, "") or "").splitlines():
+        parts = line.split()
+        if len(parts) == 5:
+            rows.append([int(x) for x in parts])
+    return rows
+
+
+def size(n):
+    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
+        if n < 1024 or unit == "TiB":
+            return f"{n:.0f} {unit}" if unit in ("B", "KiB") else f"{n:.1f} {unit}"
+        n /= 1024
+
+
+# --- Panel ------------------------------------------------------------------
+
+def main():
+    sys.dont_write_bytecode = True  # no __pycache__ next to the shared module
+    sys.path.insert(0, str(Path.home() / ".local/lib/waybar"))
+    import popup as card
+    card.run("org.dotfiles.HardwarePanel", panel)
+
+
+def panel(box):
+    """Fills the card and keeps it up to date; GTK is loaded by now."""
+    from gi.repository import GLib, Gtk
+    from popup import label
+
+    def canvas(height, draw):
+        area = Gtk.DrawingArea(content_height=height, hexpand=True)
+        area.set_draw_func(lambda a, cr, w, h: draw(cr, w, h))
+        return area
+
+    def colour(fraction, critical_at):
+        return CRITICAL if critical_at is not None and fraction >= critical_at else ACCENT
+
+    class Bar:
+        """A thin horizontal meter."""
+        def __init__(self, critical_at=0.9):
+            self.fraction, self.critical_at = 0.0, critical_at
+            self.widget = canvas(8, self.draw)
+            self.widget.set_valign(Gtk.Align.CENTER)
+
+        def set(self, fraction):
+            self.fraction = max(0.0, min(1.0, fraction))
+            self.widget.queue_draw()
+
+        def draw(self, cr, w, h):
+            cr.set_source_rgb(*TRACK)
+            cr.rectangle(0, 0, w, h)
+            cr.fill()
+            cr.set_source_rgb(*colour(self.fraction, self.critical_at))
+            cr.rectangle(0, 0, w * self.fraction, h)
+            cr.fill()
+
+    class Graph:
+        """Use over the last five minutes, newest on the right."""
+        def __init__(self):
+            self.points = []   # (seconds ago, percent)
+            self.widget = canvas(56, self.draw)
+
+        def set(self, points):
+            self.points = points
+            self.widget.queue_draw()
+
+        def draw(self, cr, w, h):
+            cr.set_source_rgb(*TRACK)
+            cr.rectangle(0, 0, w, h)
+            cr.fill()
+            cr.set_source_rgba(1, 1, 1, 0.08)
+            for y in (h * 0.25, h * 0.5, h * 0.75):
+                cr.rectangle(0, round(y), w, 1)
+            cr.fill()
+            if len(self.points) < 2:
+                return
+            xy = [(w - w * ago / HISTORY_SECONDS, h - h * pct / 100) for ago, pct in self.points]
+            cr.move_to(xy[0][0], h)
+            for x, y in xy:
+                cr.line_to(x, y)
+            cr.line_to(xy[-1][0], h)
+            cr.close_path()
+            cr.set_source_rgba(*ACCENT, 0.35)
+            cr.fill()
+            cr.move_to(*xy[0])
+            for x, y in xy[1:]:
+                cr.line_to(x, y)
+            cr.set_source_rgb(*ACCENT)
+            cr.set_line_width(1.5)
+            cr.stroke()
+
+    class Threads:
+        """One small column per CPU thread."""
+        def __init__(self):
+            self.loads = []
+            self.widget = canvas(26, self.draw)
+
+        def set(self, loads):
+            self.loads = loads
+            self.widget.queue_draw()
+
+        def draw(self, cr, w, h):
+            n = len(self.loads) or 1
+            gap = 2
+            bw = (w - gap * (n - 1)) / n
+            for i, load in enumerate(self.loads):
+                x = i * (bw + gap)
+                cr.set_source_rgb(*TRACK)
+                cr.rectangle(x, 0, bw, h)
+                cr.fill()
+                cr.set_source_rgb(*colour(load, None))
+                cr.rectangle(x, h - h * load, bw, h * load)
+                cr.fill()
+
+    def name(text):
+        """A row's name, all the same width so the meters line up."""
+        w = label(text)
+        w.set_width_chars(13)
+        return w
+
+    def amount():
+        """A meter's figures, right-aligned in a fixed width."""
+        w = label(xalign=1.0)
+        w.set_width_chars(21)
+        return w
+
+    def row(*widgets, spacing=10):
+        box = Gtk.Box(spacing=spacing)
+        for w in widgets:
+            box.append(w)
+        return box
+
+    def build():
+        box.set_spacing(6)
+        box.set_size_request(440, -1)
+        ui = {}
+
+        box.append(row(label("CPU", "heading"), label(cpu_name(), "heading", "dim")))
+        ui["cpu"] = label("", "big")
+        ui["cpu_info"] = label("", "dim")
+        box.append(row(ui["cpu"], ui["cpu_info"], spacing=14))
+        ui["cpu_graph"] = Graph()
+        box.append(ui["cpu_graph"].widget)
+        ui["threads"] = Threads()
+        box.append(ui["threads"].widget)
+        ui["load"] = label("", "dim")
+        box.append(ui["load"])
+
+        box.append(row(label("GPU", "heading"), label(GPU_NAME, "heading", "dim")))
+        ui["gpu"] = label("", "big")
+        ui["gpu_info"] = label("", "dim")
+        box.append(row(ui["gpu"], ui["gpu_info"], spacing=14))
+        ui["gpu_graph"] = Graph()
+        box.append(ui["gpu_graph"].widget)
+        ui["gpu_more"] = label("", "dim")
+        box.append(ui["gpu_more"])
+        ui["vram"], ui["vram_text"] = Bar(), amount()
+        box.append(row(name("VRAM"), ui["vram"].widget, ui["vram_text"]))
+
+        box.append(label("Memory", "heading"))
+        ui["ram"], ui["ram_text"] = Bar(), amount()
+        box.append(row(name("RAM"), ui["ram"].widget, ui["ram_text"]))
+        ui["swap"], ui["swap_text"] = Bar(), amount()
+        box.append(row(name("Swap"), ui["swap"].widget, ui["swap_text"]))
+
+        box.append(label("Disks", "heading"))
+        ui["disks"] = []
+        for mountpoint, *_ in disks():
+            bar, text, info = Bar(), amount(), label("", "dim")
+            box.append(row(name(mountpoint), bar.widget, text))
+            box.append(info)
+            ui["disks"].append((bar, text, info))
+
+        box.append(label("Graphs: the last 5 minutes", "dim", "footer"))
+        return ui
+
+    state = {"times": cpu_times(), "live": []}
+
+    def update(ui):
+        times = cpu_times()
+        loads = []
+        for (b0, t0), (b1, t1) in zip(state["times"], times):
+            loads.append((b1 - b0) / (t1 - t0) if t1 > t0 else 0.0)
+        state["times"] = times
+        ui["threads"].set(loads)
+
+        # The bar's history has a point every 3 s; the panel's own readings
+        # fill in the seconds since its last one, so the graphs move every second.
+        cpu_now = sum(loads) / len(loads) * 100 if loads else 0
+        gpu_now = number(GPU / "gpu_busy_percent")
+        now = time.time()
+        state["live"].append((now, cpu_now, gpu_now))
+        rows = history()
+        last = rows[-1][0] if rows else 0
+        points = [(r[0], r[1], r[2]) for r in rows] + [p for p in state["live"] if p[0] > last]
+        ui["cpu_graph"].set([(now - t, c) for t, c, g in points])
+        ui["gpu_graph"].set([(now - t, g) for t, c, g in points])
+
+        cpu_mon = hwmon(CPU_HWMON)
+        tctl = number(cpu_mon / "temp1_input") // 1000 if cpu_mon else 0
+        ccds = [number(cpu_mon / f"temp{i}_input") // 1000 for i in (3, 4)] if cpu_mon else []
+        ui["cpu"].set_label(f"{cpu_now:.0f}%")
+        ui["cpu_info"].set_label(f"{tctl}°C   {cpu_clock_ghz():.1f} GHz")
+        load = " ".join(read("/proc/loadavg", "0 0 0").split()[:3])
+        ccd_text = "  ·  CCDs " + " / ".join(f"{t}°C" for t in ccds if t) if any(ccds) else ""
+        ui["load"].set_label(f"Load {load}{ccd_text}")
+
+        gpu_mon = hwmon(GPU)
+        temps = [number(gpu_mon / f"temp{i}_input") // 1000 for i in (1, 2, 3)] if gpu_mon else [0, 0, 0]
+        watts = number(gpu_mon / "power1_average") / 1e6 if gpu_mon else 0
+        cap = number(gpu_mon / "power1_cap") / 1e6 if gpu_mon else 0
+        clock = number(gpu_mon / "freq1_input") / 1e6 if gpu_mon else 0
+        fan = number(gpu_mon / "fan1_input") if gpu_mon else 0
+        ui["gpu"].set_label(f"{gpu_now}%")
+        ui["gpu_info"].set_label(f"{temps[1]}°C   {watts:.0f} W of {cap:.0f} W")
+        ui["gpu_more"].set_label(f"Edge {temps[0]}°C · memory {temps[2]}°C · "
+                                 f"{clock:.0f} MHz · fan {fan} rpm")
+        used, total = number(GPU / "mem_info_vram_used"), number(GPU / "mem_info_vram_total")
+        ui["vram"].set(used / total if total else 0)
+        ui["vram_text"].set_label(f"{size(used)} / {size(total)}")
+
+        used, total, swap_used, swap_total = memory()
+        ui["ram"].set(used / total)
+        ui["ram_text"].set_label(f"{size(used)} / {size(total)}")
+        ui["swap"].set(swap_used / swap_total if swap_total else 0)
+        ui["swap_text"].set_label(f"{size(swap_used)} / {size(swap_total)}")
+
+        for (bar, text, info), (mountpoint, used, total, temp, model) in zip(ui["disks"], disks()):
+            bar.set(used / total if total else 0)
+            text.set_label(f"{size(used)} / {size(total)}")
+            info.set_label(f"{model}" + (f"  ·  {temp}°C" if temp else ""))
+        return True
+
+    ui = build()
+    GLib.timeout_add(300, lambda: update(ui) and False)   # first per-thread sample
+    GLib.timeout_add_seconds(1, update, ui)
+
+
+if __name__ == "__main__":
+    main()

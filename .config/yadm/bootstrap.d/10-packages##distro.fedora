@@ -31,6 +31,10 @@ packages=(
     wlsunset                 # 31. night light
     cliphist                 # 32. clipboard history
     qbittorrent              # 34. torrent client, started at login
+    waybar                   # 36. the bar
+    python3-holidays         # 36. Swedish red days in the bar's calendar
+    gtk4-layer-shell         # 36. the bar's pop-ups (swaync pulls it in too)
+    pavucontrol              # 36. opens from the bar's volume
     greetd                   # 54. login manager
     gtkgreet                 # 54. login screen
     wayland-logout           # 54. ends the login screen's Sway

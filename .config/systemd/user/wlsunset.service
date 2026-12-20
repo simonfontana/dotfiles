@@ -13,6 +13,9 @@ ExecStart=/usr/bin/wlsunset -s 22:00 -S 07:00 -d 1800 -t 4000 -T 6500
 # back (for HDR). $mod+n and the game watcher start and stop this unit.
 ExecStartPost=-/usr/bin/notify-send -a "Night light" -u low -i weather-clear-night "Night light on"
 ExecStopPost=-/usr/bin/notify-send -a "Night light" -u low -i weather-clear "Night light off"
+# Waybar's night light module reads the state again on this signal.
+ExecStartPost=-/usr/bin/pkill -RTMIN+8 -x waybar
+ExecStopPost=-/usr/bin/pkill -RTMIN+8 -x waybar
 Restart=on-failure
 
 [Install]

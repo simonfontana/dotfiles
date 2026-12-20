@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Waybar's update count: dnf and flatpak updates waiting to be installed.
+# Prints one line of Waybar JSON; an empty text hides the module, so the
+# icon is part of the text rather than of Waybar's format.
+#
+# dnf reads the system's metadata cache, which dnf-makecache.timer keeps
+# fresh, so this needs no root and no download. flatpak asks its remotes.
+
+set -uo pipefail
+
+dnf=$(dnf5 -q --cacheonly repoquery --upgrades --qf '%{name}\n' 2>/dev/null | sort -u)
+flatpak=$(flatpak remote-ls --updates --columns=application 2>/dev/null | sort -u)
+
+count() { [[ -n $1 ]] && wc -l <<<"$1" || echo 0; }
+total=$(( $(count "$dnf") + $(count "$flatpak") ))
+
+if (( total == 0 )); then
+    echo '{"text": ""}'
+    exit 0
+fi
+
+tooltip="dnf: $(count "$dnf"), flatpak: $(count "$flatpak")"$'\n\n'"$dnf"$'\n'"$flatpak"
+jq -cn --arg text "$(printf '\U000f06b0') $total" --arg tooltip "$tooltip" \
+    '{text: $text, tooltip: ($tooltip | rtrimstr("\n")), class: "pending"}'

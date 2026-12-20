@@ -213,7 +213,16 @@ Delete this file when the list is done.
 - [x] 35. Bar behaviour: hidden until Alt; burn-in risk on the OLED
   - The bar is hidden and shows while Alt is held, as in i3, so nothing static sits on the OLED.
   - Decided early: wpaperd's first buffer is a 10x10 placeholder in the top-left corner, and it waits for a frame callback before drawing the wallpaper. A bar at the top covers the placeholder, so Sway sends no callbacks and the wallpaper stays black after login. A hidden bar avoids it; a wpaperd bug, to be reported there.
-- [ ] 36. Bar contents
+- [x] 36. Bar contents
+  - Waybar, from Fedora, replaces swaybar; Sway still starts it and hides it until Alt. swaybar would have needed our own scripts for every click and popup, the i3blocks problem again.
+  - Contents come from a survey of 17 current Waybar configs, not from the old i3blocks list. Left: workspaces, mode, scratchpad. Right: media, privacy (screen or microphone in use), failed systemd units, pending updates, network speed, volume, CPU, weather, night light, notifications, clock with seconds, tray. The new modules show only when there is something to see.
+  - Clicks: CPU opens a hardware panel (graphs of the last 5 minutes, every thread, GPU power and temperatures, memory, disks); weather opens a MET Norway forecast; the clock opens a month calendar; notifications open swaync's panel; updates run `dnf upgrade` and `flatpak update` in a terminal; the night light toggles wlsunset.
+  - The three panels are our own Python (GTK4 and gtk4-layer-shell, both already installed for swaync), sharing `~/.local/lib/waybar/popup.py`. They close on Escape, a click outside or another click on the bar.
+  - The calendar starts weeks on Monday with ISO week numbers. Red days and the eves come from python3-holidays, checked against the Svenska dagar API for 2026–2028; clock changes from the system's time zone data. Name days and flag days were rejected. Computing the holidays in our own code was rejected: nobody maintains or checks it.
+  - Still open, to settle later: the library's "optional" days (Skärtorsdagen, Klämdag and other eves) carry the banks' "(från kl. 14.00)", which is wrong for most workplaces, and they are underlined rather than coloured.
+  - Weather comes from MET Norway (yr.no's forecast) rather than wttr.in, cached until its Expires header.
+  - Waybar's stock stylesheet gives every module its own background colour; ours copies swaybar's look instead. Colours are for items 42 and 55.
+  - Left out: window title, power menu (`$mod+Shift+e` does it), GameMode (no game uses it), an idle-inhibit button (apps already keep the screen awake, item 25), bluetooth (blueman's tray icon), keyboard layout.
 - [ ] 37. Launcher
   - The clipboard menu (`$mod+c`, item 32) is stock wmenu for now; choose its look here.
 - [ ] 38. Volume keys

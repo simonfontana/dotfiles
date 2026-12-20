@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Waybar's hardware module: CPU use in the bar, the rest in its tooltip.
+# Runs for as long as Waybar does and prints one line of JSON every 3 s.
+#
+# hwmon numbers change between boots, so the sensors are found by device:
+# k10temp (CPU) and the RX 9070 XT.
+#
+# It also keeps the last 5 minutes (time, CPU %, GPU %, CPU °C, GPU °C) in
+# $XDG_RUNTIME_DIR, for the graphs in the hardware popup (~/.local/bin/hardware).
+
+set -uo pipefail
+
+gpu=/sys/bus/pci/devices/0000:03:00.0
+cpu_hwmon=$(echo /sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon*)
+gpu_hwmon=$(echo "$gpu"/hwmon/hwmon*)
+
+history_file=$XDG_RUNTIME_DIR/waybar-hardware.history
+history=()
+
+celsius() { echo $(( $(<"$1") / 1000 )); }
+
+read -r _ user nice system idle iowait irq softirq steal _ </proc/stat
+prev_total=$((user + nice + system + idle + iowait + irq + softirq + steal))
+prev_idle=$((idle + iowait))
+
+while sleep 3; do
+    read -r _ user nice system idle iowait irq softirq steal _ </proc/stat
+    total=$((user + nice + system + idle + iowait + irq + softirq + steal))
+    idle=$((idle + iowait))
+    cpu=$(( 100 * ((total - prev_total) - (idle - prev_idle)) / (total - prev_total) ))
+    prev_total=$total prev_idle=$idle
+
+    mem=$(awk '/^MemTotal/ {t=$2} /^MemAvailable/ {a=$2}
+               END {printf "%.1f of %.0f GiB", (t-a)/1048576, t/1048576}' /proc/meminfo)
+    load=$(cut -d' ' -f1-3 /proc/loadavg)
+    disk=$(df -h --output=avail / | tail -1 | tr -d ' ')
+
+    cpu_temp=$(celsius "$cpu_hwmon/temp1_input")
+    gpu_temp=$(celsius "$gpu_hwmon/temp2_input")
+    gpu_busy=$(<"$gpu/gpu_busy_percent")
+
+    history+=("$(date +%s) $cpu $gpu_busy $cpu_temp $gpu_temp")
+    (( ${#history[@]} > 100 )) && history=("${history[@]:1}")
+    printf '%s\n' "${history[@]}" >"$history_file.tmp" && mv "$history_file.tmp" "$history_file"
+
+    class=""
+    (( cpu_temp >= 90 || gpu_temp >= 100 )) && class=critical
+
+    tooltip=$(printf '%s\n' \
+        "CPU      $cpu%   $cpu_temp°C" \
+        "Load     $load" \
+        "GPU      $gpu_busy%   $gpu_temp°C (junction)" \
+        "Memory   $mem" \
+        "Disk     $disk free on /")
+
+    jq -cn --arg text "$cpu%" --arg tooltip "<tt>$tooltip</tt>" --arg class "$class" \
+        '{text: $text, tooltip: $tooltip, class: $class}'
+done
