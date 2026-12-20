@@ -241,7 +241,12 @@ Delete this file when the list is done.
   - Sway's stock bindings ran `pactl`, which has no cap, doesn't unmute, and shows nothing while the bar is hidden.
   - Rejected: SwayOSD (not in Fedora; its COPRs list builds only up to Fedora 43), avizo (not in Fedora), wob (no icon or "muted" label, and it needs a pipe and a service of its own).
   - No click on each change: event sounds stay muted, as they were in Plasma (WirePlumber's saved "Notification" volume).
-- [ ] 39. Media keys
+- [x] 39. Media keys
+  - The keys control players with `playerctl`, as in i3 and Sway's stock config, and work on the lock screen too. They act on the player used last: the bar's media module starts `playerctld`, which keeps track of it.
+  - They run our own `~/.local/bin/media`, which then shows a swaync pop-up for two seconds, since the bar is hidden: playing, paused or stopped, the title, and the artist and player. Like the volume pop-up (item 38), each replaces the last and stays out of the history. Album art was skipped: Spotify gives it as a web address, and the pop-up takes only a local file.
+  - mpv, the default player for audio and video, needs `mpv-mpris` before the keys and the bar can reach it. Next and Previous move through mpv's playlist, so a single file has nowhere to go; making the folder a playlist (`autocreate-playlist`) was turned down.
+  - swaync's panel shows the media widget (item 26): album art, title and buttons for each player. `playerctld` is hidden from it, since it stands in for the player used last and showed that player twice.
+  - SwayOSD, the usual on-screen display, isn't packaged in Fedora. A key to switch between players (`playerctld shift`) wasn't needed.
 - [ ] 40. Brightness keys (laptop only)
 - [ ] 41. Screenshots
 

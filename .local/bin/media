@@ -1,0 +1,50 @@
+#!/bin/sh
+# Control the media player used last and show the result in a swaync pop-up,
+# since the bar is hidden. Used by the media keys.
+#
+#   media play-pause | next | previous | stop
+
+case $1 in
+    play-pause | next | previous | stop) ;;
+    *) echo "usage: media play-pause|next|previous|stop" >&2; exit 2 ;;
+esac
+
+# playerctl acts on the player playerctld saw last; the bar starts playerctld.
+# Fields are split on the unit separator: a tab is whitespace to read, so an
+# empty artist would shift the fields.
+sep=$(printf '\037')
+format="{{status}}$sep{{title}}$sep{{artist}}$sep{{playerName}}"
+before=$(playerctl metadata --format "$format" 2>/dev/null)
+playerctl "$1" 2>/dev/null
+
+# The player changes its state a moment after the command; wait up to a
+# second for it. If nothing changes, as with Next at the end of a playlist,
+# the pop-up shows the state as it is.
+now=$before
+i=0
+while [ -n "$before" ] && [ "$now" = "$before" ] && [ $i -lt 10 ]; do
+    sleep 0.1
+    now=$(playerctl metadata --format "$format" 2>/dev/null)
+    i=$((i + 1))
+done
+
+if [ -z "$now" ]; then
+    icon=media-playback-stop summary="No player" body=
+else
+    IFS=$sep read -r status title artist player <<EOF
+$now
+EOF
+    case $status in
+        Playing) icon=media-playback-start ;;
+        Paused)  icon=media-playback-pause ;;
+        *)       icon=media-playback-stop ;;
+    esac
+    summary=${title:-$status}
+    body=${artist:+$artist · }$player
+fi
+
+# As in ~/.local/bin/volume: each press replaces the last pop-up, and none
+# goes into the notification history.
+notify-send --app-name=media --icon="$icon" --expire-time=2000 --transient \
+    --hint=string:x-canonical-private-synchronous:media \
+    "$summary" "$body"

@@ -1,4 +1,16 @@
 {
   "$schema": "/etc/xdg/swaync/configSchema.json",
-  "layer": "top"
+  "layer": "top",
+  "widgets": [
+    "inhibitors",
+    "title",
+    "dnd",
+    "mpris",
+    "notifications"
+  ],
+  "widget-config": {
+    "mpris": {
+      "blacklist": ["playerctld"]
+    }
+  }
 }

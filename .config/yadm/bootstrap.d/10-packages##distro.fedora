@@ -38,6 +38,7 @@ packages=(
     fuzzel                   # 37. app launcher
     libxkbcommon-devel       # 37. to build wlr-chooser
     mesa-libgbm-devel        # 37. to build wlr-chooser
+    mpv-mpris                # 39. media keys and the bar reach mpv
     greetd                   # 54. login manager
     gtkgreet                 # 54. login screen
     wayland-logout           # 54. ends the login screen's Sway
