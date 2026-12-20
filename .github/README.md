@@ -37,6 +37,26 @@ Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number pre
 
 `~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine, such as a work email.
 
+## Location
+
+A desktop without Wi-Fi can only be placed from its IP address, often tens of kilometres off. GeoClue, which answers apps that ask for the location (browsers ask before sharing it with a site), can read a fixed position from `/etc/geolocation` instead. The file says where the machine is, so it is not tracked and is set up by hand. Replace the coordinates; the last value is how close, in metres, the position is:
+
+```
+sudo sh -c 'umask 077; cat > /etc/geolocation && chown geoclue:geoclue /etc/geolocation' <<'EOF'
+0.000000   # latitude
+0.000000   # longitude
+0          # altitude, metres
+10         # accuracy radius, metres
+EOF
+sudo systemctl restart geoclue
+```
+
+The restart is needed if GeoClue was running: it tries to read the file before it belongs to `geoclue`, and doesn't try again until the file's contents change. Check with Firefox's console on any https page:
+
+```
+navigator.geolocation.getCurrentPosition(p => console.log(p.coords.accuracy, "m"))
+```
+
 ## Snapshots
 
 Snapper takes a snapshot of `/` and `/home` every hour, and keeps the newest 24, plus the first of each of the last 7 days, 4 weeks and 6 months. When less than 10% of the disk is free, it deletes monthly snapshots, oldest first, until enough is free or 2 are left. This is set up by hand, not by the bootstrap:
