@@ -30,6 +30,7 @@ packages=(
     blueman                  # 30. Bluetooth manager and tray applet
     wlsunset                 # 31. night light
     cliphist                 # 32. clipboard history
+    qbittorrent              # 34. torrent client, started at login
     greetd                   # 54. login manager
     gtkgreet                 # 54. login screen
     wayland-logout           # 54. ends the login screen's Sway
