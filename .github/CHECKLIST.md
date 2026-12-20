@@ -247,7 +247,6 @@ Delete this file when the list is done.
   - mpv, the default player for audio and video, needs `mpv-mpris` before the keys and the bar can reach it. Next and Previous move through mpv's playlist, so a single file has nowhere to go; making the folder a playlist (`autocreate-playlist`) was turned down.
   - swaync's panel shows the media widget (item 26): album art, title and buttons for each player. `playerctld` is hidden from it, since it stands in for the player used last and showed that player twice.
   - SwayOSD, the usual on-screen display, isn't packaged in Fedora. A key to switch between players (`playerctld shift`) wasn't needed.
-- [ ] 40. Brightness keys (laptop only)
 - [ ] 41. Screenshots
 
 ## Phase 5: apps and look
@@ -270,6 +269,12 @@ Delete this file when the list is done.
 
 - [ ] 55. Colours from the wallpaper: wallust or matugen; decided last, after the rest of the list
 - [ ] 49. Other machines: yadm alternates, the old laptop and workstation branches
+- [ ] 40. Brightness keys (laptop only): to finish on the laptop, with item 49
+  - Decided: own `~/.local/bin/brightness`, like `volume`: brightnessctl, 5% steps on its exponential curve (`-e4`), floor at raw 1 (`-n1`), the dimmest level above off, as Plasma's powerdevil does (some panels turn off at 0). A swaync pop-up shows brightnessctl's own percentage, which follows the curve.
+  - Keyboard backlight keys too; the step depends on how many levels the keyboard has (`brightnessctl -l`).
+  - Fedora's brightnessctl uses logind, so it needs no `video` group or udev rules. Not installed here; this PC has no backlight.
+  - The snippet goes in through a yadm alternate (`##class.laptop`), so this PC never gets it.
+  - Left out: DDC/CI brightness for external monitors, which Plasma's powerdevil does through ddcutil.
 - [ ] 50. Cleanup: delete the old clone, the old GitHub branches and `draft-2026-10`; move "To try" somewhere that outlives this file
 
 ## To try
