@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# VS Code from Microsoft's repo, with the extensions for AI agents
+
+set -euo pipefail
+
+extensions=(
+    anthropic.claude-code
+    openai.chatgpt  # Codex
+)
+
+if ! rpm -q code >/dev/null; then
+    sudo tee /etc/yum.repos.d/vscode.repo >/dev/null <<'REPO'
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
+enabled=1
+autorefresh=1
+type=rpm-md
+gpgcheck=1
+gpgkey=https://packages.microsoft.com/keys/microsoft.asc
+REPO
+    sudo dnf install -y code
+fi
+
+installed=$(code --list-extensions)
+for extension in "${extensions[@]}"; do
+    if ! grep -qixF "$extension" <<<"$installed"; then
+        code --install-extension "$extension"
+    fi
+done

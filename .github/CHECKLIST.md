@@ -280,7 +280,12 @@ Delete this file when the list is done.
   - Replaced by Neovim or gopls: Comment.nvim (`gcc`), vim-illuminate (the language server highlights the word under the cursor), gotests (gopls's "Add test"), neodev (lazydev). `GOTESTS_TEMPLATE` from item 11 goes with gotests.
   - Options as before, except: no `smartindent`, `updatetime` 250, the default undo folder, wrap on for Markdown, diagnostic text at line ends turned back on. Go files get tabs from Neovim's own ftplugin.
   - Keys as before, minus the AI keys; the LSP keys stay (item 57). AI is left out for now (item 58). The debugger covers Go and Python; Rust later.
-- [ ] 45. VS Code settings and keybindings
+- [x] 45. VS Code settings and keybindings
+  - VS Code is only for AI agents; code is written by hand in Neovim (item 44). The settings left are about Claude, autosave, windows and a little looks. Old Python linting, a virtual environment that no longer exists, LM Studio's chat models and values equal to the defaults are gone.
+  - `git.autorefresh` is on again, so Source Control follows the files agents change.
+  - The keybindings let Ctrl+K, Ctrl+U and Ctrl+E reach zsh in the terminal; Shift+Enter adds a new line.
+  - Go and the C++ pack are uninstalled. Python and Rust stay, since Claude can read the errors they report. The bootstrap installs only Claude and Codex, with VS Code from Microsoft's repo.
+  - `chatLanguageModels.json` is not tracked: it has a field for an API key.
 - [ ] 59. Default applications: which app opens which kind of file or link
   - Item 43 set only folders (Dolphin) and plain text (Neovim) in `~/.config/mimeapps.list`; the rest of that file is what apps and Plasma left there.
   - To decide: PDF, images, video, Markdown (Okular today), JSON and XML (Kate today), archives, office files, web links.

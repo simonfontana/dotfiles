@@ -1,0 +1,20 @@
+{
+    "claudeCode.focusView": true,
+    "claudeCode.hideOnboarding": true,
+    "claudeCode.newLook": true,
+    "chat.viewSessions.orientation": "stacked",
+
+    "files.autoSave": "onFocusChange",
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+
+    "window.openFoldersInNewWindow": "on",
+    "workbench.startupEditor": "none",
+    "workbench.tree.indent": 12,
+
+    "editor.autoClosingQuotes": "never",
+    "editor.fontSize": 13,
+    "workbench.colorCustomizations": {
+        "editor.selectionBackground": "#2aa19850"
+    }
+}
