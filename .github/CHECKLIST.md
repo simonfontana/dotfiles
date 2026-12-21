@@ -257,7 +257,13 @@ Delete this file when the list is done.
 
 ## Phase 5: apps and look
 
-- [ ] 42. GTK/Qt theme, dark mode, cursor
+- [x] 42. GTK/Qt theme, dark mode, cursor
+  - Every app is dark, with one setting for each toolkit and nothing tied to Plasma, so Plasma and Dolphin can go later without redoing this. i3 used a GTK theme picked in lxappearance and never tracked; Qt and the cursor had none.
+  - GTK4 follows `color-scheme` (prefer dark). GTK3 uses adw-gtk3, from Fedora, which copies GTK4's look; most current Wayland setups use it. Before, GTK3 apps were white: GNOME's settings named Flat-Remix, a theme only installed as a flatpak.
+  - Qt follows dark mode through the portal (`QT_QPA_PLATFORMTHEME=xdgdesktopportal` in `.zshenv`); Dolphin looks almost as in Plasma, plain Qt apps such as qBittorrent get Qt's own style. Before, Qt apps were white in Sway. Plasma sets its own theme back in `~/.config/plasma-workspace/env`. KDE's theme (`kde`) needs Plasma's integration package; qt6ct, the common choice in other setups, is the fallback if a Qt app looks too plain.
+  - The Sway config sets these GNOME settings at each start and reload, since dconf is no file to track. Icons are Breeze for dark backgrounds (`breeze-dark`): plain Breeze draws some icons dark grey. The cursor is Adwaita at 24, Sway's own default, now set for GTK and XWayland too; before, GTK showed Breeze's.
+  - Opening Dolphin starts Plasma's kded6, whose GTK module writes Plasma's cursor and icons back; it is off in `~/.config/kded5rc` (kded6 still reads that name). GTK apps in Plasma now look as in Sway.
+  - Colours for the bar, launcher and window borders are left to item 55.
 - [ ] 43. File manager
 - [x] 44. Neovim
   - Neovim is the main editor for coding; VS Code is only for AI agents, out of habit. Rebuilt from the work laptop's config (February 2026), the newest one; the old one here failed to start on Neovim 0.13.

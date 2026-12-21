@@ -46,6 +46,8 @@ packages=(
     greetd                   # 54. login manager
     gtkgreet                 # 54. login screen
     wayland-logout           # 54. ends the login screen's Sway
+    adw-gtk3-theme           # 42. GTK3 apps look like GTK4 ones
+    breeze-icon-theme        # 42. icons; Plasma pulls it in today
 )
 
 if ! rpm -q "${packages[@]}" >/dev/null; then

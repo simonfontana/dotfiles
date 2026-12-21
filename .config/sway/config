@@ -38,6 +38,25 @@ output "Microstep MPG491CX OLED Unknown" mode 5120x1440@240Hz
 default_border pixel 2
 hide_edge_borders smart
 
+### App look
+#
+# Dark everywhere, with a look for each toolkit: GTK4 follows color-scheme,
+# GTK3 uses adw-gtk3 (GTK4's look), and Qt follows color-scheme through the
+# portal (QT_QPA_PLATFORMTHEME, set in ~/.config/zsh/.zshenv). Icons are
+# Breeze for dark backgrounds; the cursor is Adwaita, Sway's own default.
+# Plasma's kded6 would put its own cursor and icons back whenever Dolphin
+# starts it, so its gtkconfig module is off (~/.config/kded5rc).
+seat * xcursor_theme Adwaita 24
+exec_always {
+    gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+    gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
+    gsettings set org.gnome.desktop.interface icon-theme breeze-dark
+    gsettings set org.gnome.desktop.interface cursor-theme Adwaita
+    gsettings set org.gnome.desktop.interface cursor-size 24
+}
+# Services that systemd and D-Bus start need the Qt setting too
+exec dbus-update-activation-environment --systemd QT_QPA_PLATFORMTHEME
+
 ### Idle configuration
 #
 # swayidle runs as a systemd user unit; its timeouts are in

@@ -1,0 +1,6 @@
+[Module-device_automounter]
+autoload=false
+
+# Plasma's GTK sync would overwrite the cursor and icons the Sway config sets
+[Module-gtkconfig]
+autoload=false
