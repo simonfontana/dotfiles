@@ -43,6 +43,8 @@ packages=(
     mesa-libgbm-devel        # 37. to build wlr-chooser
     mpv-mpris                # 39. media keys and the bar reach mpv
     grimshot                 # 41. screenshots
+    dolphin                  # 43. file manager
+    xdg-terminal-exec        # 43. GTK apps open terminal programs in foot
     greetd                   # 54. login manager
     gtkgreet                 # 54. login screen
     wayland-logout           # 54. ends the login screen's Sway

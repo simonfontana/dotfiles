@@ -264,7 +264,13 @@ Delete this file when the list is done.
   - The Sway config sets these GNOME settings at each start and reload, since dconf is no file to track. Icons are Breeze for dark backgrounds (`breeze-dark`): plain Breeze draws some icons dark grey. The cursor is Adwaita at 24, Sway's own default, now set for GTK and XWayland too; before, GTK showed Breeze's.
   - Opening Dolphin starts Plasma's kded6, whose GTK module writes Plasma's cursor and icons back; it is off in `~/.config/kded5rc` (kded6 still reads that name). GTK apps in Plasma now look as in Sway.
   - Colours for the bar, launcher and window borders are left to item 55.
-- [ ] 43. File manager
+- [x] 43. File manager
+  - Dolphin stays, on `$mod+Shift+f`. It has split view, a terminal panel and the `media` network share, and it stays when plasma-workspace is removed (dnf dry run). i3 used Thunar, without a key.
+  - Thunar, the Fedora Sway Spin's choice, was the alternative: lighter, but it needs extra packages for shares and archives. Nautilus pulls in GNOME libraries; yazi, the popular terminal one, isn't in Fedora.
+  - Dolphin still starts Plasma's kded6 at times; its other modules are left to item 48, since turning them off would affect Plasma too.
+  - KDE apps use foot as their terminal, set in `kdeglobals` by the bootstrap because Plasma keeps its own state in that file. GTK apps get foot through xdg-terminal-exec. Before, both would pick Konsole.
+  - "Open Terminal Here" is in Dolphin's first right-click menu, from our own service menu. Dolphin's own entry stays under Actions: with four entries or fewer there, KDE drops the submenu and lists them all in the main menu.
+  - `~/.config/mimeapps.list` is tracked: folders open in Dolphin, plain text in Neovim (LibreOffice Writer before). Apps write to it too, so it can show up as changed.
 - [x] 44. Neovim
   - Neovim is the main editor for coding; VS Code is only for AI agents, out of habit. Rebuilt from the work laptop's config (February 2026), the newest one; the old one here failed to start on Neovim 0.13.
   - Plugins come from `vim.pack`, built in, pinned in `nvim-pack-lock.json`; it replaces lazy.nvim. Mason installs gopls, golangci-lint, rust-analyzer, basedpyright, ruff, lua_ls, delve and debugpy, so the work laptop can get the same versions.
@@ -275,6 +281,9 @@ Delete this file when the list is done.
   - Options as before, except: no `smartindent`, `updatetime` 250, the default undo folder, wrap on for Markdown, diagnostic text at line ends turned back on. Go files get tabs from Neovim's own ftplugin.
   - Keys as before, minus the AI keys; the LSP keys stay (item 57). AI is left out for now (item 58). The debugger covers Go and Python; Rust later.
 - [ ] 45. VS Code settings and keybindings
+- [ ] 59. Default applications: which app opens which kind of file or link
+  - Item 43 set only folders (Dolphin) and plain text (Neovim) in `~/.config/mimeapps.list`; the rest of that file is what apps and Plasma left there.
+  - To decide: PDF, images, video, Markdown (Okular today), JSON and XML (Kate today), archives, office files, web links.
 - [ ] 46. Dev runtimes: Python, docker/podman, AppImages
 - [x] 52. The `nvim` branch compared with `master`'s config
   - An older version of the same config (last change February 2024); nothing in it is missing from item 44.

@@ -105,6 +105,9 @@ input type:pointer accel_profile flat
     # Start your launcher
     bindsym $mod+d exec $menu
 
+    # Start the file manager
+    bindsym $mod+Shift+f exec dolphin
+
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
     # Despite the name, also works for non-floating windows.

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# foot as the terminal for KDE apps. The setting lives in kdeglobals, which
+# Plasma fills with its own state, so the file isn't tracked. foot rather than
+# footclient: its server only runs in Sway.
+
+set -euo pipefail
+
+kwriteconfig6 --file kdeglobals --group General --key TerminalApplication foot

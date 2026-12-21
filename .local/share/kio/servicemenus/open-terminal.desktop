@@ -1,0 +1,16 @@
+# "Open Terminal Here" directly in Dolphin's right-click menu. Dolphin's own
+# entry sits under Actions and has to stay on: with four entries or fewer there,
+# KDE drops the submenu and puts them all in the main menu.
+# KDE only runs this file if it is executable.
+[Desktop Entry]
+Type=Service
+MimeType=inode/directory;
+Actions=openTerminalHere;
+X-KDE-Priority=TopLevel
+X-KDE-Protocols=file
+X-KDE-RequiredNumberOfUrls=1
+
+[Desktop Action openTerminalHere]
+Name=Open Terminal Here
+Icon=utilities-terminal
+Exec=foot --working-directory=%f
