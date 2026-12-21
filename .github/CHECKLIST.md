@@ -247,7 +247,13 @@ Delete this file when the list is done.
   - mpv, the default player for audio and video, needs `mpv-mpris` before the keys and the bar can reach it. Next and Previous move through mpv's playlist, so a single file has nowhere to go; making the folder a playlist (`autocreate-playlist`) was turned down.
   - swaync's panel shows the media widget (item 26): album art, title and buttons for each player. `playerctld` is hidden from it, since it stands in for the player used last and showed that player twice.
   - SwayOSD, the usual on-screen display, isn't packaged in Fedora. A key to switch between players (`playerctld shift`) wasn't needed.
-- [ ] 41. Screenshots
+- [x] 41. Screenshots
+  - grimshot, from Fedora (sway-contrib, released with Sway), runs grim and slurp. i3 used maim; Sway's stock key ran grim alone, which saved the whole screen into `~/Pictures`.
+  - Keys as in Plasma: `$mod+Print` the active window, `$mod+Shift+Print` an area you drag, `Shift+Print` the whole screen. Plain `Print` stands in for Spectacle's window: click a window or drag an area.
+  - Each shot is saved to `~/Pictures/Screenshots`, which Spectacle uses too, and copied to the clipboard. The name is grimshot's date and time without nanoseconds or colons, `2026-12-21_00-53-42.png`, so Windows can take it. No pointer and no sound.
+  - grimshot's notification shows a thumbnail with buttons to open the file or the folder. It closes after 3 s, fixed in grimshot; a script of our own for 10 s was dropped, since it stays in swaync's panel.
+  - Spectacle doesn't work in Sway: both capturing and its editor fail. No annotation editor for now; Satty, today's favourite on wlroots, isn't packaged (a cargo build), and Fedora's swappy is 1.5.1 from 2022, though upstream reached 1.8.0 in August 2025.
+  - HDR screenshots are for item 47.
 
 ## Phase 5: apps and look
 

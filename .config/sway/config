@@ -265,8 +265,15 @@ bindsym $mod+Ctrl+$right resize grow width 5
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 
-    # Special key to take a screenshot with grim
-    bindsym Print exec grim
+    # Screenshots with grimshot: saved to ~/Pictures/Screenshots and copied,
+    # with a notification. No colons in the name: Windows can't take them.
+    # Keys as in Plasma; plain Print takes a window you click or an area you
+    # drag, in place of Spectacle's window.
+    set $screenshot mkdir -p $HOME/Pictures/Screenshots && XDG_SCREENSHOTS_DIR=$HOME/Pictures/Screenshots GRIMSHOT_FILENAME_FORMAT=%Y-%m-%d_%H-%M-%S grimshot --notify savecopy
+    bindsym Print exec $screenshot anything
+    bindsym $mod+Print exec $screenshot active
+    bindsym $mod+Shift+Print exec $screenshot area
+    bindsym Shift+Print exec $screenshot screen
 
 #
 # Status Bar:
