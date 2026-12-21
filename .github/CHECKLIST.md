@@ -259,10 +259,19 @@ Delete this file when the list is done.
 
 - [ ] 42. GTK/Qt theme, dark mode, cursor
 - [ ] 43. File manager
-- [ ] 44. Neovim
+- [x] 44. Neovim
+  - Neovim is the main editor for coding; VS Code is only for AI agents, out of habit. Rebuilt from the work laptop's config (February 2026), the newest one; the old one here failed to start on Neovim 0.13.
+  - Plugins come from `vim.pack`, built in, pinned in `nvim-pack-lock.json`; it replaces lazy.nvim. Mason installs gopls, golangci-lint, rust-analyzer, basedpyright, ruff, lua_ls, delve and debugpy, so the work laptop can get the same versions.
+  - Kept: Telescope, neo-tree, aerial, lualine, gitsigns, which-key, ultimate-autopair, nvim-dap with dap-ui, dap-go and dap-python, neotest with neotest-golang and neotest-python, catppuccin-mocha, markview for Markdown.
+  - blink.cmp replaces nvim-cmp, its sources and LuaSnip; the Go snippets are VS Code JSON. Enter accepts only an item you moved to, Ctrl+E closes the menu, Tab jumps between snippet fields.
+  - nvim-treesitter moves to its rewrite, which brings back the text objects and `]m` motions; growing a selection is Neovim's own `an`/`in`.
+  - Replaced by Neovim or gopls: Comment.nvim (`gcc`), vim-illuminate (the language server highlights the word under the cursor), gotests (gopls's "Add test"), neodev (lazydev). `GOTESTS_TEMPLATE` from item 11 goes with gotests.
+  - Options as before, except: no `smartindent`, `updatetime` 250, the default undo folder, wrap on for Markdown, diagnostic text at line ends turned back on. Go files get tabs from Neovim's own ftplugin.
+  - Keys as before, minus the AI keys; the LSP keys stay (item 57). AI is left out for now (item 58). The debugger covers Go and Python; Rust later.
 - [ ] 45. VS Code settings and keybindings
 - [ ] 46. Dev runtimes: Python, docker/podman, AppImages
-- [ ] 52. The `nvim` branch compared with `master`'s config
+- [x] 52. The `nvim` branch compared with `master`'s config
+  - An older version of the same config (last change February 2024); nothing in it is missing from item 44.
 - [ ] 53. Things the old repo never tracked: go-task, uv, LM Studio, Claude Code settings, flatpaks, a survey of `~/.config`
   - Claude Code settings: `~/.claude/settings.json` is tracked whole. It holds no secrets, and Claude Code rewrites it only when a setting changes. Its hooks mark the VS Code window urgent when Claude waits for an answer or a permission. `~/.claude.json` (session state, rewritten every few minutes) and `~/.claude/.credentials.json` stay out. `~/.claude/rules/` and the skills link are still to decide.
 
@@ -273,6 +282,12 @@ Delete this file when the list is done.
 
 ## Phase 7: later
 
+- [ ] 58. AI in Neovim or another terminal UI, to replace VS Code for agent work
+  - Left out of item 44. The work laptop's config had copilot.vim, CopilotChat and CodeCompanion (OpenAI), with mini.diff for their diffs.
+- [ ] 57. Neovim's LSP keys: the old ones or Neovim's defaults
+  - Item 44 keeps the old keys: `gd`, `gD`, `gi`, `go`, `gr`, `gs`, `gl` and `<leader>l…`.
+  - The defaults: `grn` rename, `grr` references, `gri` implementation, `grt` type definition, `gra` code action, `gO` symbols, Ctrl+S in insert mode for the signature.
+  - To weigh: `gi`, `go` and `gs` hide Vim commands, and `gr` is the start of most of the defaults.
 - [ ] 55. Colours from the wallpaper: wallust or matugen; decided last, after the rest of the list
 - [ ] 49. Other machines: yadm alternates, the old laptop and workstation branches
 - [ ] 40. Brightness keys (laptop only): to finish on the laptop, with item 49

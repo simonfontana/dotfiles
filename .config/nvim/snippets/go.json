@@ -1,0 +1,27 @@
+{
+    "Function": {
+        "prefix": "fn",
+        "description": "Insert new function",
+        "body": ["func ${1}(${2}) ${3}{", "\t${4}", "}"]
+    },
+    "Formatted Print": {
+        "prefix": "pf",
+        "description": "Insert formatted print statement",
+        "body": "fmt.Printf(\"${1}\", ${2})"
+    },
+    "Print Variable": {
+        "prefix": "pv",
+        "description": "Insert formatted print variable statement",
+        "body": "fmt.Printf(\"%+v\\n\", ${1})"
+    },
+    "If Error": {
+        "prefix": "ife",
+        "description": "Insert basic if err != nil statement",
+        "body": ["if err != nil {", "\treturn err", "}"]
+    },
+    "If Error Wrapped": {
+        "prefix": "ifew",
+        "description": "Insert if err != nil statement with wrapped error",
+        "body": ["if err != nil {", "\treturn fmt.Errorf(\"failed to ${1}: %w\", err)", "}"]
+    }
+}

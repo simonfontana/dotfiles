@@ -19,6 +19,9 @@ packages=(
     tldr                     # 12. short examples for a command
     foot                     # 13. terminal
     neovim                   # 11. EDITOR
+    tree-sitter-cli          # 44. nvim-treesitter builds parsers
+    gcc                      # 44. nvim-treesitter, telescope-fzf-native
+    make                     # 44. telescope-fzf-native
     cargo                    # 11. cargo install for CLI tools
     wayland-devel            # 18. to build wpaperd
     libglvnd-devel           # 18. to build wpaperd
