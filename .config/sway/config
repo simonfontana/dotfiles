@@ -320,6 +320,8 @@ bar {
 
 include /etc/sway/config.d/*
 
-# Start the XDG autostart entries, as Plasma does, once the bar's tray is up.
+# Unlock KWallet with the login password, as Plasma does, then start the XDG
+# autostart entries once KWallet and the bar's tray are up. This replaces
+# sway-systemd's 95-xdg-desktop-autostart.conf.
 # Hide an entry with a Hidden=true file of the same name in ~/.config/autostart.
-include /usr/share/sway-systemd/95-xdg-desktop-autostart.conf
+exec ~/.local/bin/sway-autostart

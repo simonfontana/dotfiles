@@ -1,0 +1,25 @@
+#!/bin/sh
+# Start the XDG autostart entries once what they need is up. Sway runs this
+# once at login. Each wait gives up after a while, so the entries still start
+# when a step fails.
+
+# KWallet asks the desktop portal for the dark theme as it starts. The portal
+# refuses to start until sway-systemd's session script has started the
+# graphical session, which runs alongside this script.
+for _ in $(seq 100); do
+    systemctl --user -q is-active graphical-session.target && break
+    sleep 0.1
+done
+
+# Hand greetd's login password to KWallet, as Plasma does, so the wallet opens
+# without a prompt.
+/usr/libexec/pam_kwallet_init
+
+# kDrive reads its login from the Secret Service as soon as it starts, and
+# nothing starts the Secret Service on demand.
+gdbus wait --session --timeout 10 org.freedesktop.secrets
+
+# Without the bar's tray, tray apps fall back to the old XEmbed tray. This
+# waits up to 25 s, as sway-systemd's 95-xdg-desktop-autostart.conf does.
+/usr/libexec/sway-systemd/wait-sni-ready
+systemctl --user start sway-xdg-autostart.target

@@ -196,13 +196,15 @@ Delete this file when the list is done.
   - clipman (text only, its persistence breaks images and rich text) and CopyQ (full GUI, no global keys on Wayland) were the alternatives.
   - Middle-click paste is Sway's own and isn't recorded. nvim's clipboard and the leftover xclip/xsel are for item 44.
 - [x] 33. Keyring: gnome-keyring or kwallet; VS Code and Signal logins
-  - kwallet stays, with ksecretd answering the Secret Service. Logging in through greetd unlocks it (item 54), and it needs no Plasma, so Sway needs nothing more.
+  - kwallet stays, with ksecretd answering the Secret Service. Logging in through greetd unlocks it without Plasma (item 54), but only once the session takes over: PAM starts ksecretd with the login password, and it waits until `pam_kwallet_init` connects. Plasma runs that; Sway didn't, so VS Code got a password prompt, and nothing answered the Secret Service until an app asked for KWallet by name.
+  - `~/.local/bin/sway-autostart` runs `pam_kwallet_init` once the graphical session is up, since ksecretd asks the portal for the dark theme as it starts. It then waits for the Secret Service before starting the autostart entries (item 34): kDrive reads its login as it starts, and nothing starts the Secret Service on demand, so kDrive said it was logged out.
+  - A D-Bus activation file for `org.freedesktop.secrets` was rejected: an app could then start a ksecretd without the login password, which asks for it.
   - VS Code's `argv.json` sets `password-store` to `kwallet6`. In Sway it can't detect KWallet, so it would use another store and lose its logins.
   - Signal keeps its database key unencrypted, the Flathub default. Its encrypted stores have an open bug where it can't decrypt its database (#7439), and on a one-person desktop with the wallet open at login, encryption adds little.
   - oo7 was tried and rolled back. Fedora 45 made it the default for GNOME only; KDE still uses kwallet. Its migration worked, but KDE's own apps (kwalletd6) then created a second wallet that shared the migrated one's file. Revisit at item 48.
   - gnome-keyring was skipped: no reason to move the wallet.
 - [x] 34. Autostart
-  - Sway runs the XDG autostart entries, as Plasma does, through sway-systemd's own snippet: once the bar's tray is up, it starts `sway-xdg-autostart.target`, which pulls in the units systemd generates from the entries. Fedora ships the snippet but leaves it out; the Sway config includes it.
+  - Sway runs the XDG autostart entries, as Plasma does: once the bar's tray is up, `~/.local/bin/sway-autostart` starts `sway-xdg-autostart.target`, which pulls in the units systemd generates from the entries. That's what sway-systemd's own snippet does (Fedora ships it but leaves it out); the script also waits for KWallet first (item 33).
   - One list for both sessions, and apps' own "start at login" settings work in Sway. A package that adds an entry starts in Sway too; `systemctl --user list-units 'app-*@autostart.service'` shows what runs.
   - kDrive and qBittorrent are tracked. abrt-applet (crashes), seapplet (SELinux denials) and geoclue's agent (location access for apps, Fedora's default outside GNOME) run as in Plasma.
   - This PC has no Wi-Fi, so GeoClue could only guess from the IP address (25 km). `/etc/geolocation` gives it the PC's fixed position for its static source: owned by the `geoclue` user, mode 600, and not tracked, since it says where the PC is. Browsers still ask each site before sharing it.
