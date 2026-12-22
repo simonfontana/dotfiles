@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Docker without sudo, started by the first docker command rather than at boot
+
+set -euo pipefail
+
+# Subvolumes, so the hourly snapshots skip images and containers. Docker keeps
+# images in containerd's folder. Has to happen before Docker first runs.
+for dir in /var/lib/docker /var/lib/containerd; do
+    if [[ $(stat -f -c %T /var/lib) == btrfs && ! -e $dir ]]; then
+        sudo btrfs subvolume create "$dir"
+        sudo chmod 710 "$dir"
+        sudo restorecon "$dir"
+    fi
+done
+
+# Applies from the next login. The group can become root through Docker.
+if ! id -nG "$USER" | grep -qw docker; then
+    sudo usermod -aG docker "$USER"
+fi
+
+if ! systemctl -q is-active docker.socket; then
+    sudo systemctl enable --now docker.socket
+fi

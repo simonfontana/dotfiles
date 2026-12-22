@@ -289,11 +289,19 @@ Delete this file when the list is done.
 - [ ] 59. Default applications: which app opens which kind of file or link
   - Item 43 set only folders (Dolphin) and plain text (Neovim) in `~/.config/mimeapps.list`; the rest of that file is what apps and Plasma left there.
   - To decide: PDF, images, video, Markdown (Okular today), JSON and XML (Kate today), archives, office files, web links.
-- [ ] 46. Dev runtimes: Python, docker/podman, AppImages
+- [x] 46. Dev runtimes: Python, docker/podman, AppImages
+  - Go and uv come from Fedora instead of hand-made installs, which had missed months of updates, for Go also security fixes. Fedora's defaults stay: Go doesn't download newer toolchains by itself (`GOTOOLCHAIN=auto go build` does it once), and uv prefers the system Python (`uv python install 3.13` gets another).
+  - uv covers what pyenv, pipx, Poetry and the old shared `~/venv` did.
+  - Node and the Rust tools stay Fedora's packages. mise, which many use for versions per project, isn't needed: uv does it for Python, and no project here needs several Go or Node versions.
+  - Docker, from Fedora (`moby-engine`), out of habit; Podman and toolbox are removed. It works without sudo through the `docker` group, which amounts to root access, and starts with the first `docker` command, not at boot.
+  - `/var/lib/docker` and `/var/lib/containerd` are subvolumes, so snapshots skip them.
+  - Unlike on Ubuntu, SELinux blocks mounted folders unless the mount ends in `:z`, as in `-v ./data:/data:z`. It relabels the folder, so only for project folders.
+  - The `d` alias for docker is dropped.
 - [x] 52. The `nvim` branch compared with `master`'s config
   - An older version of the same config (last change February 2024); nothing in it is missing from item 44.
-- [ ] 53. Things the old repo never tracked: go-task, uv, LM Studio, Claude Code settings, flatpaks, a survey of `~/.config`
+- [ ] 53. Things the old repo never tracked: go-task, LM Studio, Claude Code settings, flatpaks, a survey of `~/.config`
   - Claude Code settings: `~/.claude/settings.json` is tracked whole. It holds no secrets, and Claude Code rewrites it only when a setting changes. Its hooks mark the VS Code window urgent when Claude waits for an answer or a permission. `~/.claude.json` (session state, rewritten every few minutes) and `~/.claude/.credentials.json` stay out. `~/.claude/rules/` and the skills link are still to decide.
+  - LM Studio's AppImage needs FUSE 2 (`fuse-libs`), which the bootstrap doesn't list yet.
 
 ## Phase 6: gaming (after Fedora 45)
 
