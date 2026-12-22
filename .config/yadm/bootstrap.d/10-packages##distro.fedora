@@ -60,6 +60,14 @@ packages=(
     moby-engine              # 46. Docker
     docker-buildx            # 46. docker build
     docker-compose           # 46. docker compose
+    go-task                  # 53. runs a project's Taskfile
+    firefox                  # 53. browser
+    mpv                      # 53. video player
+    gh                       # 53. GitHub on the command line
+    gimp                     # 53. image editor
+    libreoffice-writer       # 53. documents
+    libreoffice-calc         # 53. spreadsheets
+    libreoffice-impress      # 53. presentations
 )
 
 if ! rpm -q "${packages[@]}" >/dev/null; then

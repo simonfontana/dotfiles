@@ -1,0 +1,1 @@
+../../git/simonfontana/skills/instructions/go-tests.instructions.md

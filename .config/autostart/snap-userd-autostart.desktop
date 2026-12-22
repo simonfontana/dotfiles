@@ -1,5 +1,0 @@
-[Desktop Entry]
-# No snap apps are installed, only snapd and runtimes.
-Type=Application
-Name=Snap user daemon
-Hidden=true

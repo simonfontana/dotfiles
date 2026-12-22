@@ -119,6 +119,9 @@ FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude .git'
 FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
 source <(fzf --zsh)
 
+# task is Fedora's go-task, linked in ~/.local/bin. Its package has no completion.
+source <(task --completion zsh)
+
 # Aliases; Fedora already colours ls and grep
 alias ls='ls --color=auto -F' # mark folders with / and programs with *
 alias l=ls la='ls -a' ll='ls -lh' lla='ls -lha'

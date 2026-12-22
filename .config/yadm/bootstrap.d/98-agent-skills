@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# The repos behind the skills and rules for AI agents. yadm tracks the links
+# into them, in ~/.agents/skills, ~/.claude/rules and ~/.copilot/instructions.
+
+set -euo pipefail
+
+clone() {
+    if [[ ! -e $2 ]]; then
+        git clone "$1" "$2"
+    fi
+}
+
+clone https://github.com/simonfontana/skills.git ~/git/simonfontana/skills
+clone https://github.com/mattpocock/skills.git ~/git/mattpocock-skills

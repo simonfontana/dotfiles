@@ -135,7 +135,6 @@ Delete this file when the list is done.
   - No rules. Yad (the i3 bar's calendar popup), Origin and PanGPUI aren't installed; a calendar is for item 36, and PanGPUI for item 49 if another machine needs it.
   - Sway already floats windows that belong to another window or have a fixed size, so most dialogs need no rule. Steam's friends list is fine as it is.
   - Rules are added when a window misbehaves. Others float pavucontrol and picture-in-picture video.
-  - Untested, waiting until Zen is in use: its videos may not keep the screen on, against what item 25 says about Firefox. Firefox's source asks over D-Bus before Wayland, and the Zen flatpak may not talk to `org.freedesktop.ScreenSaver`.
 - [x] 24. Window look: title bars, inactive-window dimming and fading
   - No title bars: `default_border pixel 2`, so each window has a 2 px border that shows focus. A title bar is a static strip, a burn-in risk on the OLED, like the bar at item 35. Tabbed and stacked layouts still show titles.
   - `hide_edge_borders smart` removes the border from a window that is alone on its workspace.
@@ -207,7 +206,7 @@ Delete this file when the list is done.
   - One list for both sessions, and apps' own "start at login" settings work in Sway. A package that adds an entry starts in Sway too; `systemctl --user list-units 'app-*@autostart.service'` shows what runs.
   - kDrive and qBittorrent are tracked. abrt-applet (crashes), seapplet (SELinux denials) and geoclue's agent (location access for apps, Fedora's default outside GNOME) run as in Plasma.
   - This PC has no Wi-Fi, so GeoClue could only guess from the IP address (25 km). `/etc/geolocation` gives it the PC's fixed position for its static source: owned by the `geoclue` user, mode 600, and not tracked, since it says where the PC is. Browsers still ask each site before sharing it.
-  - Hidden in both sessions by `Hidden=true` files in `~/.config/autostart`: KDE Connect (no phone paired), snap userd (no snap apps), xwaylandvideobridge (no X11 app shares the screen), kclockd and Plasma Mobile's spacebar (left over from the Plasma install). Removing their packages is for items 48 and 53.
+  - Hidden in both sessions by `Hidden=true` files in `~/.config/autostart`: KDE Connect (no phone paired), xwaylandvideobridge (no X11 app shares the screen), kclockd and Plasma Mobile's spacebar (left over from the Plasma install). Removing their packages is for item 48.
   - The usual alternatives were `exec` lines in the Sway config (a second list, ignores the apps' settings, races the tray) and dex (no wait for the tray, not installed). uwsm does the same as sway-systemd but would replace it.
 
 ## Phase 4: bar, launcher, keys
@@ -301,9 +300,15 @@ Delete this file when the list is done.
   - kDrive's tray window opens under the pointer, set in the Sway config: it closes when it loses focus, which happened on the way to the middle of the screen.
 - [x] 52. The `nvim` branch compared with `master`'s config
   - An older version of the same config (last change February 2024); nothing in it is missing from item 44.
-- [ ] 53. Things the old repo never tracked: go-task, LM Studio, Claude Code settings, flatpaks, a survey of `~/.config`
-  - Claude Code settings: `~/.claude/settings.json` is tracked whole. It holds no secrets, and Claude Code rewrites it only when a setting changes. Its hooks mark the VS Code window urgent when Claude waits for an answer or a permission. `~/.claude.json` (session state, rewritten every few minutes) and `~/.claude/.credentials.json` stay out. `~/.claude/rules/` and the skills link are still to decide.
-  - LM Studio's AppImage needs FUSE 2 (`fuse-libs`), which the bootstrap doesn't list yet.
+- [x] 53. Things the old repo never tracked: go-task, LM Studio, Claude Code settings, flatpaks, a survey of `~/.config`
+  - Claude Code settings: `~/.claude/settings.json` is tracked whole. It holds no secrets, and Claude Code rewrites it only when a setting changes. Its hooks mark the VS Code window urgent when Claude waits for an answer or a permission. `~/.claude.json` (session state, rewritten every few minutes) and `~/.claude/.credentials.json` stay out.
+  - Agent skills and rules: the links are tracked, so the repo records which ones are on; the bootstrap clones the two repos they point into. The rules for Claude and Copilot had never loaded, since their links pointed to a folder that doesn't exist. OpenSpec's skills stay out; its own installer manages them.
+  - go-task: Fedora's package instead of Cloudsmith's repo, which broke in the upgrade to Fedora 45. Fedora calls the program `go-task` and ships no completion, so `~/.local/bin/task` links to it and `.zshrc` loads the completion.
+  - LM Studio is removed: no models were downloaded and it was last used in June.
+  - Flatpaks: the bootstrap installs Spotify and Signal. Spotify's access to `/media/stuff/spotify` is tracked. Jellyfin and ProtonUp-Qt stay on this PC only; Zen, Flatseal and two unused GTK themes are uninstalled.
+  - snapd is removed; it had no apps.
+  - Firefox, mpv, gh, GIMP and LibreOffice were installed by hand; now the bootstrap installs them.
+  - `~/.config`: of about 125 entries, mostly written by apps, only mpv's keys were worth adding (← 10 seconds back, → 30 forward).
 
 ## Phase 6: gaming (after Fedora 45)
 
