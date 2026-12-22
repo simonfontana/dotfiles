@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# kDrive, which only comes as an AppImage. Version 3 can't update itself on
+# Linux, so run this again when it asks for an update, then restart kDrive.
+# Version 4 (in beta, December 2026) updates itself.
+
+set -euo pipefail
+
+app=~/.local/bin/kdrive
+
+url=$(curl -fsSL https://www.infomaniak.com/drive/latest | jq -er '."linux-amd64".downloadurl')
+
+# Downloads only if the file on the server is newer than the installed one
+newer=()
+if [[ -e $app ]]; then
+    newer=(-z "$app")
+fi
+rm -f "$app.new"
+curl -fLR "${newer[@]}" -o "$app.new" "$url"
+
+if [[ -s $app.new ]]; then
+    chmod +x "$app.new"
+    mv "$app.new" "$app" # a running kDrive keeps the old file open
+    echo "Installed ${url##*/}"
+fi

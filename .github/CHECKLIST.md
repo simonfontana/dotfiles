@@ -297,6 +297,8 @@ Delete this file when the list is done.
   - `/var/lib/docker` and `/var/lib/containerd` are subvolumes, so snapshots skip them.
   - Unlike on Ubuntu, SELinux blocks mounted folders unless the mount ends in `:z`, as in `-v ./data:/data:z`. It relabels the folder, so only for project folders.
   - The `d` alias for docker is dropped.
+  - AppImages: no manager. Gear Lever only announces updates, and can't follow kDrive's download links, which contain the version. The bootstrap downloads kDrive; run `94-kdrive` again when kDrive asks for an update. Version 4, in beta, updates itself.
+  - kDrive's tray window opens under the pointer, set in the Sway config: it closes when it loses focus, which happened on the way to the middle of the screen.
 - [x] 52. The `nvim` branch compared with `master`'s config
   - An older version of the same config (last change February 2024); nothing in it is missing from item 44.
 - [ ] 53. Things the old repo never tracked: go-task, LM Studio, Claude Code settings, flatpaks, a survey of `~/.config`

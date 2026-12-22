@@ -38,6 +38,10 @@ output "Microstep MPG491CX OLED Unknown" mode 5120x1440@240Hz
 default_border pixel 2
 hide_edge_borders smart
 
+# kDrive's tray window closes when it loses focus, and focus follows the mouse.
+# Open it under the pointer, so no other window is crossed on the way to it.
+for_window [app_id="kDrive_client$" title="^kDrive_client$"] move position cursor
+
 ### App look
 #
 # Dark everywhere, with a look for each toolkit: GTK4 follows color-scheme,
