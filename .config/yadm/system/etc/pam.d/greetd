@@ -1,5 +1,5 @@
 #%PAM-1.0
-# Installed to /etc/pam.d/ by ~/.config/yadm/bootstrap.d/50-login-screen
+# Installed to /etc/pam.d/ by ~/.config/yadm/bootstrap.d/login-screen
 #
 # Fedora's /usr/lib/pam.d/greetd with force_run on the KDE wallet session
 # lines: greetd opens the session as a tty, so without it the wallet isn't

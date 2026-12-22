@@ -1,4 +1,4 @@
-# Installed to /etc/greetd/ by ~/.config/yadm/bootstrap.d/50-login-screen
+# Installed to /etc/greetd/ by ~/.config/yadm/bootstrap.d/login-screen
 
 [terminal]
 vt = 1
