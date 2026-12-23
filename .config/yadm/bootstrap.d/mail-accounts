@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Asks for the mail accounts in the menu that opens for mailto: links
+# (mail-pick). They stay out of the repo, which is public. To change them
+# later, edit the file, or delete it and run this again.
+
+set -euo pipefail
+
+main() {
+    if [[ -e $accounts || ! -t 0 ]]; then
+        return
+    fi
+    echo "Mail accounts for the menu that opens for mail links."
+    while read -rp "Name in the menu (empty when done): " name && [[ -n $name ]]; do
+        ask_link
+        lines+=("$name"$'\t'"$link")
+    done
+    if ((${#lines[@]})); then
+        save
+    fi
+}
+
+ask_link() {
+    local site
+    link=
+    while [[ -z $link ]]; do
+        read -rp "1) Outlook, work or school  2) Outlook.com  3) Infomaniak  4) another site: " site
+        case $site in
+            1) link='https://outlook.cloud.microsoft/mail/deeplink/compose?mailtouri={mailto}' ;;
+            2) link='https://outlook.live.com/mail/deeplink/compose?to={to}&subject={subject}&body={body}' ;;
+            3) ask_infomaniak ;;
+            4) read -rp "The mailbox's address in the browser (https://...): " link ;;
+        esac
+    done
+}
+
+ask_infomaniak() {
+    local url
+    echo "Open the mailbox in the browser and paste its address, up to .../mail/<number>."
+    read -rp "Empty for the default mailbox: " url
+    if [[ -z $url ]]; then
+        link='https://ksuite.infomaniak.com/mail/compose/{mailto}'
+    elif [[ $url =~ ^https://ksuite\.infomaniak\.com/[0-9]+/mail/[0-9]+ ]]; then
+        link="${BASH_REMATCH[0]}/compose/{mailto}"
+    fi
+}
+
+save() {
+    mkdir -p "${accounts%/*}"
+    (umask 077 && printf '%s\n' "${lines[@]}" >"$accounts")
+    echo "Saved in $accounts"
+}
+
+accounts=~/.config/mail-pick/accounts
+lines=()
+main

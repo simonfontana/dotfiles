@@ -287,9 +287,14 @@ Delete this file when the list is done.
   - The keybindings let Ctrl+K, Ctrl+U and Ctrl+E reach zsh in the terminal; Shift+Enter adds a new line.
   - Go and the C++ pack are uninstalled. Python and Rust stay, since Claude can read the errors they report. The bootstrap installs only Claude and Codex, with VS Code from Microsoft's repo.
   - `chatLanguageModels.json` is not tracked: it has a field for an API key.
-- [ ] 59. Default applications: which app opens which kind of file or link
-  - Item 43 set only folders (Dolphin) and plain text (Neovim) in `~/.config/mimeapps.list`; the rest of that file is what apps and Plasma left there.
-  - To decide: PDF, images, video, Markdown (Okular today), JSON and XML (Kate today), archives, office files, web links.
+- [x] 59. Default applications: which app opens which kind of file or link
+  - Neovim: text, code, JSON and XML (Kate before). Okular: PDF, EPUB and Markdown. Gwenview: images, now also TIFF, HEIF, JPEG XL and BMP; scanned drawings opened in GIMP, since Sway doesn't read Plasma's own list of defaults. mpv, Ark, LibreOffice and Firefox keep what they had.
+  - swayimg, lighter and made for Sway, was the alternative to Gwenview; zathura, the keyboard-driven favourite, is weak at forms and notes in PDFs.
+  - `xdg-open` ignores that Neovim needs a terminal and started it without a window. Our own app entry starts the terminal itself. `gio open` in its place was rejected: apps started at login don't have `~/.local/bin` in PATH.
+  - `perl-File-MimeInfo` lets `xdg-open` tell file types by name. Without it, Markdown counts as plain text, and diffs opened in Firefox.
+  - Mail links open a fuzzel menu of webmail accounts, our own `~/.local/bin/mail-pick`: click or press the account's number, and a new message opens in Firefox with the address filled in. Firefox's own chooser lists sites, not accounts.
+  - The accounts are in `~/.config/mail-pick/accounts`, not tracked since the repo is public; the bootstrap asks for them. The links for Outlook and Infomaniak are the ones their sites register in Firefox. A second Infomaniak mailbox uses an undocumented variant with the mailbox's number.
+  - A policy in `/etc/firefox`, written by the bootstrap, makes Firefox pass mail links on. Its settings page then says an organization manages it. Allowing a mail site to handle mail links breaks the menu until Firefox restarts.
 - [x] 46. Dev runtimes: Python, docker/podman, AppImages
   - Go and uv come from Fedora instead of hand-made installs, which had missed months of updates, for Go also security fixes. Fedora's defaults stay: Go doesn't download newer toolchains by itself (`GOTOOLCHAIN=auto go build` does it once), and uv prefers the system Python (`uv python install 3.13` gets another).
   - uv covers what pyenv, pipx, Poetry and the old shared `~/venv` did.
@@ -316,6 +321,7 @@ Delete this file when the list is done.
 
 - [ ] 47. HDR, VRR, Steam and gamescope in Sway
 - [ ] 48. Retiring Plasma
+  - Okular, Gwenview and Ark are default apps (item 59) but come with Plasma today; add them to the bootstrap.
 
 ## Phase 7: later
 

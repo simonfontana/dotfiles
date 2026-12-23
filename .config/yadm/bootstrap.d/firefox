@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Firefox passes mail links on to the system, which opens the account menu
+# (mail-pick), instead of offering Gmail. A policy rather than the profile's
+# handlers.json: a new machine has no profile yet, and a running Firefox
+# overwrites that file. Firefox reads policies when it starts.
+
+set -euo pipefail
+
+policies=/etc/firefox/policies/policies.json
+
+# An existing file is left alone; a work laptop may have its own policies
+if [[ ! -e $policies ]]; then
+    sudo mkdir -p "${policies%/*}"
+    sudo tee "$policies" >/dev/null <<'JSON'
+{
+  "policies": {
+    "Handlers": {
+      "schemes": {
+        "mailto": { "action": "useSystemDefault", "ask": false }
+      }
+    }
+  }
+}
+JSON
+fi

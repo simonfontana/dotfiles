@@ -37,6 +37,8 @@ Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number pre
 
 `~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine, such as a work email.
 
+`~/.config/mail-pick/accounts` holds the mail accounts in the menu that opens for mail links. The bootstrap asks for them if the file is missing.
+
 ## Location
 
 A desktop without Wi-Fi can only be placed from its IP address, often tens of kilometres off. GeoClue, which answers apps that ask for the location (browsers ask before sharing it with a site), can read a fixed position from `/etc/geolocation` instead. The file says where the machine is, so it is not tracked and is set up by hand. Replace the coordinates; the last value is how close, in metres, the position is:

@@ -37,3 +37,4 @@ application/x-zerosize=org.neovim.nvim.desktop
 x-scheme-handler/http=org.mozilla.firefox.desktop
 x-scheme-handler/https=org.mozilla.firefox.desktop
 text/html=org.mozilla.firefox.desktop
+x-scheme-handler/mailto=mail-pick.desktop

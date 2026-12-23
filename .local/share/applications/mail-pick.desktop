@@ -1,0 +1,8 @@
+# The full path, since apps started at login don't have ~/.local/bin in PATH
+[Desktop Entry]
+Type=Application
+Name=Pick mail account
+Exec=/home/simon/.local/bin/mail-pick %u
+Icon=mail-send
+NoDisplay=true
+MimeType=x-scheme-handler/mailto;

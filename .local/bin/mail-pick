@@ -1,0 +1,94 @@
+#!/usr/bin/python3
+"""Pick the webmail account a mailto: link opens in.
+
+The accounts are in ~/.config/mail-pick/accounts, one per line: the name shown
+in the menu, a tab and the link to open. {mailto} in the link is replaced by
+the whole mailto: link; {to}, {cc}, {bcc}, {subject} and {body} by its parts. A
+link without {mailto} or {to} can't take the address, so that is copied to the
+clipboard instead.
+
+The file isn't tracked, since the repo is public. The bootstrap's mail-accounts
+script creates it.
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import quote, unquote
+
+ACCOUNTS = Path.home() / ".config/mail-pick/accounts"
+FIELDS = ("to", "cc", "bcc", "subject", "body")
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: mail-pick mailto:ADDRESS")
+    mail = parse_mailto(sys.argv[1])
+    accounts = read_accounts()
+    if not accounts:
+        notify("No mail accounts", f"Run yadm bootstrap, or add them to {ACCOUNTS}")
+        sys.exit(1)
+
+    account = pick([name for name, _ in accounts], mail["to"])
+    if account is None:  # Escape
+        return
+    link = accounts[account][1]
+    if "{to}" not in link and "{mailto}" not in link and mail["to"]:
+        subprocess.run(["wl-copy", "--", mail["to"]])
+        notify("Address copied", mail["to"])
+    subprocess.run(["xdg-open", fill(link, mail)])
+
+
+def parse_mailto(url):
+    address, _, query = url.removeprefix("mailto:").partition("?")
+    mail = dict.fromkeys(FIELDS, "")
+    mail["mailto"] = url
+    mail["to"] = unquote(address)
+    for part in query.split("&"):
+        key, _, value = part.partition("=")
+        key = key.lower()
+        # unquote, not parse_qs: a + in a mailto: link is a real plus sign
+        value = unquote(value)
+        if key == "to" and mail["to"]:
+            mail["to"] += "," + value
+        elif key in mail:
+            mail[key] = value
+    return mail
+
+
+def read_accounts():
+    if not ACCOUNTS.exists():
+        return []
+    lines = ACCOUNTS.read_text().splitlines()
+    return [line.split("\t", 1) for line in lines if "\t" in line]
+
+
+def notify(title, text):
+    subprocess.run(["notify-send", "--app-name=Mail", title, text])
+
+
+def pick(names, address):
+    """Return the index of the chosen name, or None."""
+    menu = ["fuzzel", "--dmenu", "--index", "--only-match", f"--lines={len(names)}"]
+    if address:
+        menu.append(f"--placeholder={address}")
+    # The number keys pick at once: fuzzel's custom-1 to custom-9 keys close it
+    # with exit code 10 to 18
+    for number in range(1, min(len(names), 9) + 1):
+        menu.append(f"--override=key-bindings.custom-{number}={number} KP_{number}")
+    rows = "\n".join(f"{number}  {name}" for number, name in enumerate(names, 1))
+    result = subprocess.run(menu, input=rows, stdout=subprocess.PIPE, text=True)
+    if 10 <= result.returncode <= 18:
+        return result.returncode - 10
+    if result.returncode == 0 and result.stdout.strip().isdigit():
+        return int(result.stdout)
+    return None
+
+
+def fill(link, mail):
+    for field, value in mail.items():
+        link = link.replace("{" + field + "}", quote(value, safe=""))
+    return link
+
+
+main()
