@@ -343,12 +343,13 @@ Delete this file when the list is done.
   - `main` is GitHub's default branch now. Item 1 had waited for it to set up a machine; it was switched before the laptop install proves that.
 - [ ] 40. Laptop: brightness keys, touchpad, battery, Wi-Fi, lid, power, scaling; done on the laptop
   - Laptop-only settings go in `~/.config/sway/config.d/laptop.conf##class.laptop` and other `##class.laptop` files (item 49).
-  - To decide there: touchpad (tap, scrolling), a low-battery notification (the bar is hidden; poweralertd and batsignal aren't in Fedora), suspend when idle on battery, power profiles (tuned-ppd, Fedora's default), screen scale.
+  - To decide there: touchpad (tap, scrolling), suspend when idle on battery, power profiles (tuned-ppd, Fedora's default), screen scale.
   - Wi-Fi: `nm-applet` in the bar's tray (item 29), installed only on the laptop. Its package's own autostart entry starts it in Sway and skips Plasma, which has its own, so no unit is needed. It needs no `--indicator` either: Waybar's tray shows it without.
   - The bar's hardware module and panel (item 36) read the laptop's Intel sensors too: `coretemp` for the CPU. Intel graphics report no use and no temperature, so "GPU awake" stands in: the share of time they weren't asleep. It reads too high under light load (about 15% where apps used 2%), but costs next to nothing. Adding up each app's own GPU time is closer, but misses Sway, whose figures are closed to other programs.
   - Brightness: the keys run our own `~/.local/bin/brightness`, like `volume`: brightnessctl, 5% steps on its exponential curve (`-e4`), floor at raw 3 of 704 (`-n3`). Raw 1, the floor Plasma's powerdevil uses, leaves this panel completely black. A swaync pop-up shows brightnessctl's own percentage, which follows the curve, so the dimmest level reads 26% on this panel.
   - Keyboard backlight keys: not bound. On this laptop the firmware changes the level itself and the keys send no event, according to the asus-expertbook-linux repo. Reading the level always gives 0, so brightnessctl can't step it either.
   - Fedora's brightnessctl uses logind, so it needs no `video` group or udev rules. The bootstrap installs it only on the laptop; the desktop has no backlight.
+  - Low battery: our own `~/.local/bin/battery-warning` shows UPower's warnings, since the bar is hidden and poweralertd and batsignal aren't in Fedora. UPower's defaults are kept: low at 20%, almost empty at 5%, and at 2% it turns the laptop off itself. The first is a pop-up; the last two are a red swaynag bar on top of fullscreen windows, up until the charger is in or it's closed. Its unit is shared, but skipped on machines without a battery.
   - The snippet goes in through a yadm alternate (`##class.laptop`), so this PC never gets it.
   - Left out: DDC/CI brightness for external monitors, which Plasma's powerdevil does through ddcutil.
 - [ ] 60. Docking the laptop: external screens; done on the laptop

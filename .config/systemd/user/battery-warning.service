@@ -1,0 +1,14 @@
+[Unit]
+Description=Warn when the battery runs low
+PartOf=graphical-session.target
+After=graphical-session.target swaync.service
+ConditionEnvironment=WAYLAND_DISPLAY
+# Skipped on machines without a battery
+ConditionPathExistsGlob=/sys/class/power_supply/BAT*
+
+[Service]
+ExecStart=%h/.local/bin/battery-warning
+Restart=on-failure
+
+[Install]
+WantedBy=sway-session.target

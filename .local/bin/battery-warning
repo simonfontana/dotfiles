@@ -1,0 +1,97 @@
+#!/usr/bin/python3
+"""Warn in Sway when the battery runs low, as Plasma does; the bar is hidden.
+
+UPower decides when: by default at 20% (low), 5% (critical) and 2%, where it
+turns the laptop off itself (/etc/UPower/UPower.conf). This only shows its
+warnings, and takes them away once the charger is in. It waits for UPower's
+signals, so it reads no sensors and doesn't wake the laptop on its own.
+
+Low is a pop-up from swaync, which fullscreen windows cover. The other two are
+a red bar from swaynag, which comes with Sway and draws on top of them.
+"""
+
+import subprocess
+
+from gi.repository import Gio, GLib
+
+LOW, CRITICAL, ACTION = 3, 4, 5   # UPower's WarningLevel; lower means no warning
+
+
+def main():
+    battery = Gio.DBusProxy.new_for_bus_sync(
+        Gio.BusType.SYSTEM, Gio.DBusProxyFlags.NONE, None,
+        "org.freedesktop.UPower", "/org/freedesktop/UPower/devices/DisplayDevice",
+        "org.freedesktop.UPower.Device", None)
+    warning = Warning()
+    battery.connect("g-properties-changed", lambda *_: warning.update(battery))
+    warning.update(battery)   # already low at login
+    GLib.MainLoop().run()
+
+
+class Warning:
+    """The one warning on screen; a new one replaces the last."""
+
+    def __init__(self):
+        self.level = 0
+        self.popup = 0    # swaync's id for it
+        self.bar = None   # the swaynag process
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+
+    def update(self, battery):
+        level = value(battery, "WarningLevel")
+        level = level if level >= LOW else 0
+        if level == self.level:
+            return
+        self.level = level
+        self.clear()
+        if level == LOW:
+            self.show_popup(value(battery, "Percentage"), value(battery, "TimeToEmpty"))
+        elif level == CRITICAL:
+            # No figures: it stays up while they change
+            self.show_bar("Battery almost empty. Plug in the charger, or the laptop soon turns itself off.")
+        elif level == ACTION:
+            self.show_bar("Battery empty. The laptop is about to turn off.")
+
+    def clear(self):
+        if self.popup:
+            self.call("CloseNotification", GLib.Variant("(u)", (self.popup,)))
+            self.popup = 0
+        if self.bar:
+            self.bar.terminate()   # does nothing if you closed it yourself
+            self.bar.wait()
+            self.bar = None
+
+    def show_popup(self, percent, seconds):
+        body = f"About {duration(seconds)} left" if seconds else "Plug in the charger"
+        result = self.call("Notify", GLib.Variant("(susssasa{sv}i)", (
+            "Battery", 0, "battery-low", f"Battery low: {percent:.0f}%", body, [], {}, -1)))
+        if result:
+            self.popup = result.unpack()[0]
+
+    def show_bar(self, message):
+        self.bar = subprocess.Popen(
+            ["swaynag", "--layer", "overlay", "--type", "error", "--message", message])
+
+    def call(self, method, arguments):
+        try:
+            return self.bus.call_sync(
+                "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                "org.freedesktop.Notifications", method, arguments, None,
+                Gio.DBusCallFlags.NONE, 5000, None)
+        except GLib.Error as error:
+            print(f"{method} failed: {error.message}", flush=True)
+
+
+def value(battery, name):
+    """0 if UPower isn't running."""
+    cached = battery.get_cached_property(name)
+    return cached.unpack() if cached else 0
+
+
+def duration(seconds):
+    hours, minutes = divmod(round(seconds / 60), 60)
+    return f"{hours} h {minutes} min" if hours else f"{minutes} min"
+
+
+if __name__ == "__main__":
+    main()
