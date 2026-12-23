@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Fixes for the laptop, an ASUS ExpertBook Ultra (B9406CAA), from
+# https://github.com/burakgon/asus-expertbook-linux, whose installer doesn't
+# support Fedora. Both apply from the next boot.
+
+set -euo pipefail
+
+# Another laptop may get the same yadm class
+if [[ $(</sys/class/dmi/id/product_name) != *B9406CAA* ]]; then
+    exit 0
+fi
+
+# Display: the default self-refresh (Panel Replay) can flicker, leave stale
+# frames and hang on this panel. PSR1 works. Both are needed: without
+# enable_psr=1 the driver falls back to PSR2, which is worse.
+# grubby also writes them to /etc/kernel/cmdline, which new kernels start from.
+args=(xe.enable_panel_replay=0 xe.enable_psr=1)
+for arg in "${args[@]}"; do
+    if ! grep -qwF -- "$arg" /etc/kernel/cmdline; then
+        sudo grubby --update-kernel=ALL --args="${args[*]}"
+        break
+    fi
+done
+
+# Touchpad: it reports a far too high maximum pressure, so libinput can drop
+# movements as "Touch jump". Ignore the pressure. libinput reads local quirks
+# from this file only, so add to it rather than replace it. Can go when
+# /usr/share/libinput/30-vendor-pixart.quirks has 093A:4F05.
+quirks=/etc/libinput/local-overrides.quirks
+if ! grep -qsF 'MatchProduct=0x4F05' "$quirks"; then
+    sudo mkdir -p "${quirks%/*}"
+    sudo tee -a "$quirks" >/dev/null <<'QUIRKS'
+[ASUS ExpertBook Ultra B9406 Touchpad]
+MatchUdevType=touchpad
+MatchBus=i2c
+MatchVendor=0x093A
+MatchProduct=0x4F05
+MatchDMIModalias=dmi:*svnASUS*:pn*B9406*
+AttrEventCode=-ABS_MT_PRESSURE;-ABS_PRESSURE;
+QUIRKS
+fi
