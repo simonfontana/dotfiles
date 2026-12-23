@@ -13,8 +13,10 @@ fi
 # Display: the default self-refresh (Panel Replay) can flicker, leave stale
 # frames and hang on this panel. PSR1 works. Both are needed: without
 # enable_psr=1 the driver falls back to PSR2, which is worse.
+# Brightness: by default the setting changes but the panel doesn't.
+# enable_dpcd_backlight=2 sends it to the panel over DisplayPort instead.
 # grubby also writes them to /etc/kernel/cmdline, which new kernels start from.
-args=(xe.enable_panel_replay=0 xe.enable_psr=1)
+args=(xe.enable_panel_replay=0 xe.enable_psr=1 xe.enable_dpcd_backlight=2)
 for arg in "${args[@]}"; do
     if ! grep -qwF -- "$arg" /etc/kernel/cmdline; then
         sudo grubby --update-kernel=ALL --args="${args[*]}"
