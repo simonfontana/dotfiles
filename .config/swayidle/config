@@ -11,6 +11,10 @@ timeout 590 'notify-send -p -e -t 10000 "Screen off in 10 s" > "$XDG_RUNTIME_DIR
 timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
 timeout 610 'swaylock -f -c 000000'
 
+# After 20 minutes a laptop on battery suspends. On the charger the service
+# waits, in case it gets unplugged; without a battery systemd skips it.
+timeout 1200 'systemctl --user start suspend-on-battery.service' resume 'systemctl --user stop suspend-on-battery.service'
+
 # Lock before suspend, and on `loginctl lock-session`. These two also make
 # swayidle watch logind, which is how it sees screensaver-bridge's inhibits.
 before-sleep 'swaylock -f -c 000000'

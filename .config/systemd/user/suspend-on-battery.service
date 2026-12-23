@@ -1,0 +1,9 @@
+[Unit]
+Description=Suspend when idle on battery
+# swayidle starts and stops this; see ~/.config/swayidle/config.
+PartOf=swayidle.service
+# Skipped on machines without a battery
+ConditionPathExistsGlob=/sys/class/power_supply/BAT*
+
+[Service]
+ExecStart=%h/.local/bin/suspend-on-battery

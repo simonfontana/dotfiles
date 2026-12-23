@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+"""Suspend once the laptop runs on battery; swayidle starts this when idle.
+
+swayidle fires a timeout once per idle period, so checking for battery only at
+that moment would miss a charger unplugged later. This waits for that instead,
+and swayidle stops it as soon as someone is back.
+
+swayidle does not do that when an app starts holding the screen awake: it drops
+its timers without running their resume commands. So this gives up by itself
+then, or it would suspend the laptop under someone using it. swayidle counts
+from zero again once the app lets go.
+"""
+
+from gi.repository import Gio, GLib
+
+
+def main():
+    power = system_proxy("org.freedesktop.UPower", "/org/freedesktop/UPower",
+                         "org.freedesktop.UPower")
+    logind = system_proxy("org.freedesktop.login1", "/org/freedesktop/login1",
+                          "org.freedesktop.login1.Manager")
+    loop = GLib.MainLoop()
+
+    def check(*_):
+        if step(power, logind):
+            loop.quit()
+        return GLib.SOURCE_REMOVE
+
+    power.connect("g-properties-changed", check)
+    logind.connect("g-properties-changed", check)
+    GLib.idle_add(check)   # already on battery
+    loop.run()
+
+
+def system_proxy(name, path, interface):
+    return Gio.DBusProxy.new_for_bus_sync(
+        Gio.BusType.SYSTEM, Gio.DBusProxyFlags.NONE, None, name, path, interface, None)
+
+
+def step(power, logind):
+    """Suspend if it's time to; True when there is nothing left to wait for."""
+    blocked = (value(logind, "BlockInhibited") or "").split(":")
+    if "idle" in blocked:
+        print("An app keeps the screen awake; not suspending", flush=True)
+        return True
+    if "sleep" in blocked or not value(power, "OnBattery"):
+        return False
+    print("Idle on battery; suspending", flush=True)
+    suspend(logind)
+    return True
+
+
+def value(proxy, name):
+    """None if the service isn't running."""
+    cached = proxy.get_cached_property(name)
+    return cached.unpack() if cached else None
+
+
+def suspend(logind):
+    logind.call_sync("Suspend", GLib.Variant("(b)", (False,)),
+                     Gio.DBusCallFlags.NONE, -1, None)
+
+
+if __name__ == "__main__":
+    main()

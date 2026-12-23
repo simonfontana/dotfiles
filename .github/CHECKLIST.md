@@ -343,7 +343,7 @@ Delete this file when the list is done.
   - `main` is GitHub's default branch now. Item 1 had waited for it to set up a machine; it was switched before the laptop install proves that.
 - [ ] 40. Laptop: brightness keys, touchpad, battery, Wi-Fi, lid, power, scaling; done on the laptop
   - Laptop-only settings go in `~/.config/sway/config.d/laptop.conf##class.laptop` and other `##class.laptop` files (item 49).
-  - To decide there: suspend when idle on battery, power profiles (tuned-ppd, Fedora's default).
+  - To decide there: power profiles (tuned-ppd, Fedora's default).
   - Screen scale: 1.6, as Plasma picks; Sway's own choice, 2, makes everything too big.
   - Touchpad: tap to click and natural scrolling, both off by default in Sway. Mice keep their scroll direction.
   - Wi-Fi: `nm-applet` in the bar's tray (item 29), installed only on the laptop. Its package's own autostart entry starts it in Sway and skips Plasma, which has its own, so no unit is needed. It needs no `--indicator` either: Waybar's tray shows it without.
@@ -352,6 +352,7 @@ Delete this file when the list is done.
   - Keyboard backlight keys: not bound. On this laptop the firmware changes the level itself and the keys send no event, according to the asus-expertbook-linux repo. Reading the level always gives 0, so brightnessctl can't step it either.
   - Fedora's brightnessctl uses logind, so it needs no `video` group or udev rules. The bootstrap installs it only on the laptop; the desktop has no backlight.
   - Low battery: our own `~/.local/bin/battery-warning` shows UPower's warnings, since the bar is hidden and poweralertd and batsignal aren't in Fedora. UPower's defaults are kept: low at 20%, almost empty at 5%, and at 2% it turns the laptop off itself. The first is a pop-up; the last two are a red swaynag bar on top of fullscreen windows, up until the charger is in or it's closed. Its unit is shared, but skipped on machines without a battery.
+  - Idle on battery: the laptop suspends after 20 minutes, never on the charger. swayidle starts our own `~/.local/bin/suspend-on-battery`, which also waits for a charger unplugged later in the same idle period. It gives up when an app starts keeping the screen awake, since swayidle then forgets to stop it. Its unit is shared, but skipped on machines without a battery.
   - The snippet goes in through a yadm alternate (`##class.laptop`), so this PC never gets it.
   - Left out: DDC/CI brightness for external monitors, which Plasma's powerdevil does through ddcutil.
 - [ ] 60. Docking the laptop: external screens; done on the laptop
