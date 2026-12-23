@@ -346,9 +346,9 @@ Delete this file when the list is done.
   - To decide there: touchpad (tap, scrolling), a low-battery notification (the bar is hidden; poweralertd and batsignal aren't in Fedora), suspend when idle on battery, power profiles (tuned-ppd, Fedora's default), screen scale.
   - Wi-Fi: `nm-applet` in the bar's tray (item 29), installed only on the laptop. Its package's own autostart entry starts it in Sway and skips Plasma, which has its own, so no unit is needed. It needs no `--indicator` either: Waybar's tray shows it without.
   - Intel quirks: the bar's hardware module and panel read this PC's AMD sensors at fixed paths (item 36); Intel's CPU sensor is `coretemp`, and Intel graphics don't report how busy they are.
-  - Brightness, decided: own `~/.local/bin/brightness`, like `volume`: brightnessctl, 5% steps on its exponential curve (`-e4`), floor at raw 1 (`-n1`), the dimmest level above off, as Plasma's powerdevil does (some panels turn off at 0). A swaync pop-up shows brightnessctl's own percentage, which follows the curve.
-  - Keyboard backlight keys too; the step depends on how many levels the keyboard has (`brightnessctl -l`).
-  - Fedora's brightnessctl uses logind, so it needs no `video` group or udev rules. Not installed here; this PC has no backlight.
+  - Brightness: the keys run our own `~/.local/bin/brightness`, like `volume`: brightnessctl, 5% steps on its exponential curve (`-e4`), floor at raw 3 of 704 (`-n3`). Raw 1, the floor Plasma's powerdevil uses, leaves this panel completely black. A swaync pop-up shows brightnessctl's own percentage, which follows the curve, so the dimmest level reads 26% on this panel.
+  - Keyboard backlight keys: not bound. On this laptop the firmware changes the level itself and the keys send no event, according to the asus-expertbook-linux repo. Reading the level always gives 0, so brightnessctl can't step it either.
+  - Fedora's brightnessctl uses logind, so it needs no `video` group or udev rules. The bootstrap installs it only on the laptop; the desktop has no backlight.
   - The snippet goes in through a yadm alternate (`##class.laptop`), so this PC never gets it.
   - Left out: DDC/CI brightness for external monitors, which Plasma's powerdevil does through ddcutil.
 - [ ] 60. Docking the laptop: external screens; done on the laptop

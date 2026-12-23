@@ -1,0 +1,26 @@
+#!/bin/sh
+# Change the brightness of the laptop's screen and show it in a swaync pop-up,
+# since the bar is hidden. Used by the brightness keys.
+#
+#   brightness up | down
+
+case $1 in
+    up)   step=5%+ ;;
+    down) step=5%- ;;
+    *) echo "usage: brightness up|down" >&2; exit 2 ;;
+esac
+
+# -c: only screens, as brightnessctl also controls LEDs such as Caps Lock.
+# -e4: steps on an exponential curve, which look even to the eye.
+# -n3: stop at 3 of 704; at 1 the ExpertBook's screen is completely black.
+# Prints "intel_backlight,backlight,573,95%,704".
+state=$(brightnessctl --machine-readable -c backlight -e4 -n3 set "$step") || exit
+percent=$(echo "$state" | cut -d, -f4 | tr -d %)
+
+# As in ~/.local/bin/volume: each press replaces the last pop-up, and none
+# goes into the notification history.
+notify-send --app-name=brightness --icon=video-display-brightness \
+    --expire-time=1000 --transient \
+    --hint=string:x-canonical-private-synchronous:brightness \
+    --hint=int:value:"$percent" \
+    "Brightness $percent%"

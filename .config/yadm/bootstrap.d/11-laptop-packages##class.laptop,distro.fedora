@@ -4,6 +4,7 @@
 set -euo pipefail
 
 packages=(
+    brightnessctl            # 40. Brightness keys
     network-manager-applet   # 40. Wi-Fi in the bar's tray
 )
 

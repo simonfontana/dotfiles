@@ -287,9 +287,10 @@ bindsym $mod+Ctrl+$right resize grow width 5
     bindsym --locked XF86AudioNext exec media next
     bindsym --locked XF86AudioStop exec media stop
 
-    # Special keys to adjust brightness via brightnessctl
-    bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
-    bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+    # Special keys to adjust the screen's brightness; ~/.local/bin/brightness
+    # shows the change in a pop-up, as the volume keys do
+    bindsym --locked XF86MonBrightnessDown exec brightness down
+    bindsym --locked XF86MonBrightnessUp exec brightness up
 
     # Screenshots with grimshot: saved to ~/Pictures/Screenshots and copied,
     # with a notification. No colons in the name: Windows can't take them.
