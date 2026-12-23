@@ -340,6 +340,7 @@ Delete this file when the list is done.
   - Found on the way: the bootstrap never installed Sway (done by hand here), and Fedora 44+ KDE installs use Plasma Login Manager, not SDDM, so turning greetd on would have failed. The bootstrap now installs Sway and turns off whichever login manager is active.
   - The old branches hold nothing to carry over: fonts, brightness and cargo are settled (items 13, 40, 11); autorandr's screen profiles become kanshi at item 60; the work email goes in `config.local`. Item 50 deletes them.
   - Laptop-only settings and its Intel quirks are item 40, docking is item 60; both are done on the laptop. The work laptop stays out of this repo for now. No machine starts in bash, so the shared `~/.profile` from item 51 is still not needed.
+  - `main` is GitHub's default branch now. Item 1 had waited for it to set up a machine; it was switched before the laptop install proves that.
 - [ ] 40. Laptop: brightness keys, touchpad, battery, Wi-Fi, lid, power, scaling; done on the laptop
   - Laptop-only settings go in `~/.config/sway/config.d/laptop##class.laptop` and other `##class.laptop` files (item 49).
   - To decide there: touchpad (tap, scrolling), a low-battery notification (the bar is hidden; poweralertd and batsignal aren't in Fedora), `nm-applet --indicator` in the tray for Wi-Fi (item 29), suspend when idle on battery, power profiles (tuned-ppd, Fedora's default), screen scale.
