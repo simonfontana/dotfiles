@@ -48,7 +48,7 @@ Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number pre
 
 Everything is shared unless it would be wrong on another machine. Those files carry a yadm condition in their name, and `yadm alt` links the matching one into place, or none:
 
-- `##class.desktop` or `##class.laptop`: only on machines of that class. The Sway config reads `~/.config/sway/config.d/*`, so settings for one class go there.
+- `##class.desktop` or `##class.laptop`: only on machines of that class. The Sway config reads `~/.config/sway/config.d/*.conf`, so settings for one class go there, in a file such as `laptop.conf##class.laptop`.
 - `##template`: a file that yadm fills in, with `{% if yadm.class == "desktop" %}` around the lines for one class. Edit the template, not the file made from it.
 - `##distro.fedora`: only on Fedora.
 
