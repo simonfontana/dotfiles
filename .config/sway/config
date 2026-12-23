@@ -320,6 +320,10 @@ bar {
 
 include /etc/sway/config.d/*
 
+# Settings for one kind of machine, such as config.d/laptop##class.laptop,
+# which yadm links into place only on machines of that class
+include ~/.config/sway/config.d/*
+
 # Unlock KWallet with the login password, as Plasma does, then start the XDG
 # autostart entries once KWallet and the bar's tray are up. This replaces
 # sway-systemd's 95-xdg-desktop-autostart.conf.

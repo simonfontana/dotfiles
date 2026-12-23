@@ -1,4 +1,5 @@
-# Installed to /etc/greetd/ by ~/.config/yadm/bootstrap.d/login-screen
+# Installed to /etc/greetd/ by ~/.config/yadm/bootstrap.d/login-screen.
+# yadm fills in sway-config from sway-config##template; edit the template.
 #
 # Sway for the login screen. Fedora's gtkgreet config does the work: it
 # starts gtkgreet, sets the wallpaper, turns the screen off when idle and
@@ -11,5 +12,8 @@ input type:keyboard {
     xkb_variant altgr-intl
 }
 
-# The monitor's second input, only used for picture-by-picture
+{% if yadm.class == "desktop" %}
+# The monitor's second input, only used for picture-by-picture. On another
+# machine DP-2 may be a real port.
 output DP-2 disable
+{% endif %}

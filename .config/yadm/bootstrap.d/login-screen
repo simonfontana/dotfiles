@@ -18,9 +18,11 @@ for file in greetd/config.toml greetd/sway-config greetd/environments pam.d/gree
     fi
 done
 
-# Both claim display-manager.service, so SDDM has to go first
-if systemctl -q is-enabled sddm.service 2>/dev/null; then
-    sudo systemctl disable sddm.service
+# Only one login manager can hold display-manager.service, so the current one
+# goes first: SDDM here, Plasma Login Manager on a Fedora 44+ KDE install.
+current=$(readlink /etc/systemd/system/display-manager.service || true)
+if [[ -n $current && ${current##*/} != greetd.service ]]; then
+    sudo systemctl disable "${current##*/}"
 fi
 if ! systemctl -q is-enabled greetd.service; then
     sudo systemctl enable greetd.service

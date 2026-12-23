@@ -9,6 +9,8 @@ Instructions below are mostly for myself, but the project is public so that anyo
 
 ## Install
 
+Start from Fedora KDE Plasma Desktop. The setup uses parts of Plasma (KWallet, the polkit agent, Dolphin, Breeze icons), and Plasma stays as a fallback session; the bootstrap adds Sway.
+
 yadm is not packaged for Fedora, so download a pinned release into `~/.local/bin`:
 
 ```
@@ -22,18 +24,33 @@ To upgrade, run the same commands with a newer version number.
 Clone into the home directory. yadm will not overwrite existing files, it reports the conflicts instead.
 
 ```
-yadm clone -b main https://github.com/simonfontana/dotfiles.git
+yadm clone --no-bootstrap -b main https://github.com/simonfontana/dotfiles.git
 ```
 
-yadm offers to run the bootstrap after cloning. It installs the packages the dotfiles need and can be run again at any time:
+Tell yadm what kind of machine this is, `desktop` or `laptop`, and let it link the files for that kind (see below):
+
+```
+yadm config local.class laptop
+yadm alt
+```
+
+Then run the bootstrap. It installs the packages the dotfiles need, asks for the sudo password, and can be run again at any time:
 
 ```
 yadm bootstrap
 ```
 
+Log out and pick Sway on the login screen.
+
 Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number prefix sets the order. Scripts that only apply to one distro have a `##distro.<name>` suffix, and yadm links the matching one into place.
 
 ## Machine specific settings
+
+Everything is shared unless it would be wrong on another machine. Those files carry a yadm condition in their name, and `yadm alt` links the matching one into place, or none:
+
+- `##class.desktop` or `##class.laptop`: only on machines of that class. The Sway config reads `~/.config/sway/config.d/*`, so settings for one class go there.
+- `##template`: a file that yadm fills in, with `{% if yadm.class == "desktop" %}` around the lines for one class. Edit the template, not the file made from it.
+- `##distro.fedora`: only on Fedora.
 
 `~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine, such as a work email.
 
@@ -41,7 +58,7 @@ Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number pre
 
 ## Location
 
-A desktop without Wi-Fi can only be placed from its IP address, often tens of kilometres off. GeoClue, which answers apps that ask for the location (browsers ask before sharing it with a site), can read a fixed position from `/etc/geolocation` instead. The file says where the machine is, so it is not tracked and is set up by hand. Replace the coordinates; the last value is how close, in metres, the position is:
+A desktop without Wi-Fi can only be placed from its IP address, often tens of kilometres off. GeoClue, which answers apps that ask for the location (browsers ask before sharing it with a site), can read a fixed position from `/etc/geolocation` instead. The file says where the machine is, so it is not tracked and is set up by hand. Skip it on a laptop, which moves around. Replace the coordinates; the last value is how close, in metres, the position is:
 
 ```
 sudo sh -c 'umask 077; cat > /etc/geolocation && chown geoclue:geoclue /etc/geolocation' <<'EOF'

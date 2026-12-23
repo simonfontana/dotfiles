@@ -18,6 +18,7 @@ packages=(
     tig                      # 12. git terminal UI
     tldr                     # 12. short examples for a command
     foot                     # 13. terminal
+    sway                     # 14. the desktop; KDE's edition lacks it
     neovim                   # 11. EDITOR
     tree-sitter-cli          # 44. nvim-treesitter builds parsers
     gcc                      # 44. nvim-treesitter, telescope-fzf-native

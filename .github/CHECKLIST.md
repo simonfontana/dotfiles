@@ -332,13 +332,27 @@ Delete this file when the list is done.
   - The defaults: `grn` rename, `grr` references, `gri` implementation, `grt` type definition, `gra` code action, `gO` symbols, Ctrl+S in insert mode for the signature.
   - To weigh: `gi`, `go` and `gs` hide Vim commands, and `gr` is the start of most of the defaults.
 - [ ] 55. Colours from the wallpaper: wallust or matugen; decided last, after the rest of the list
-- [ ] 49. Other machines: yadm alternates, the old laptop and workstation branches
-- [ ] 40. Brightness keys (laptop only): to finish on the laptop, with item 49
-  - Decided: own `~/.local/bin/brightness`, like `volume`: brightnessctl, 5% steps on its exponential curve (`-e4`), floor at raw 1 (`-n1`), the dimmest level above off, as Plasma's powerdevil does (some panels turn off at 0). A swaync pop-up shows brightnessctl's own percentage, which follows the curve.
+- [x] 49. Other machines: yadm alternates, the old laptop and workstation branches
+  - Everything is shared unless it would be wrong on another machine. A touchpad block, brightness keys or a lid switch do nothing on this PC, and Waybar's battery and backlight modules hide themselves without the hardware.
+  - Each machine has a yadm class, set after cloning: this PC is `desktop`, the laptop will be `laptop`. Files for one class end in `##class.<name>`; the Sway config reads `~/.config/sway/config.d/*`, where the laptop's settings will go. A class rather than the hostname: it names a role and survives a renamed machine.
+  - The login screen's Sway config is a yadm template: only `desktop` gets `output DP-2 disable`, since DP-2 may be a real port elsewhere. qBittorrent starts at login only on `desktop`.
+  - The laptop gets Fedora KDE Plasma Desktop, like this PC: the setup uses KWallet, polkit-kde, Dolphin and Breeze, which the Sway Spin swaps for oo7, lxqt-policykit, Thunar and SDDM. The README lists the steps from clone to login.
+  - Found on the way: the bootstrap never installed Sway (done by hand here), and Fedora 44+ KDE installs use Plasma Login Manager, not SDDM, so turning greetd on would have failed. The bootstrap now installs Sway and turns off whichever login manager is active.
+  - The old branches hold nothing to carry over: fonts, brightness and cargo are settled (items 13, 40, 11); autorandr's screen profiles become kanshi at item 60; the work email goes in `config.local`. Item 50 deletes them.
+  - Laptop-only settings and its Intel quirks are item 40, docking is item 60; both are done on the laptop. The work laptop stays out of this repo for now. No machine starts in bash, so the shared `~/.profile` from item 51 is still not needed.
+- [ ] 40. Laptop: brightness keys, touchpad, battery, Wi-Fi, lid, power, scaling; done on the laptop
+  - Laptop-only settings go in `~/.config/sway/config.d/laptop##class.laptop` and other `##class.laptop` files (item 49).
+  - To decide there: touchpad (tap, scrolling), a low-battery notification (the bar is hidden; poweralertd and batsignal aren't in Fedora), `nm-applet --indicator` in the tray for Wi-Fi (item 29), suspend when idle on battery, power profiles (tuned-ppd, Fedora's default), screen scale.
+  - Intel quirks: the bar's hardware module and panel read this PC's AMD sensors at fixed paths (item 36); Intel's CPU sensor is `coretemp`, and Intel graphics don't report how busy they are.
+  - Brightness, decided: own `~/.local/bin/brightness`, like `volume`: brightnessctl, 5% steps on its exponential curve (`-e4`), floor at raw 1 (`-n1`), the dimmest level above off, as Plasma's powerdevil does (some panels turn off at 0). A swaync pop-up shows brightnessctl's own percentage, which follows the curve.
   - Keyboard backlight keys too; the step depends on how many levels the keyboard has (`brightnessctl -l`).
   - Fedora's brightnessctl uses logind, so it needs no `video` group or udev rules. Not installed here; this PC has no backlight.
   - The snippet goes in through a yadm alternate (`##class.laptop`), so this PC never gets it.
   - Left out: DDC/CI brightness for external monitors, which Plasma's powerdevil does through ddcutil.
+- [ ] 60. Docking the laptop: external screens; done on the laptop
+  - kanshi (Fedora; the Sway Spin's default) switches screen layouts when screens come and go, as autorandr did on the old work laptop. shikane isn't packaged.
+  - The laptop's screen off with the lid closed while docked (`bindswitch lid`).
+  - Multi-screen keys dropped for one screen: `mouse_warping` (item 16), workspaces pinned to outputs and moving workspaces between them (item 20), and whether `$mod+Ctrl+hjkl` stays on resizing (item 21).
 - [ ] 50. Cleanup: delete the old clone, the old GitHub branches and `draft-2026-10`; move "To try" somewhere that outlives this file
 
 ## To try
