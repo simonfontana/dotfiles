@@ -3,3 +3,10 @@
 # Sway picks 2 for this 2880x1800 panel, which makes everything too big. 1.6 is
 # Plasma's choice, and divides the panel into whole pixels: 1800x1125.
 output eDP-1 scale 1.6
+
+# Tap to click: one finger left, two right, three middle. The page follows
+# the fingers when scrolling, as on a phone; mice keep their direction.
+input type:touchpad {
+    tap enabled
+    natural_scroll enabled
+}
