@@ -10,13 +10,20 @@ anywhere outside it, as the weather popup does.
 """
 
 import os
+import re
 import sys
 import time
 from pathlib import Path
 
 GPU = Path("/sys/bus/pci/devices/0000:03:00.0")
-GPU_NAME = "Radeon RX 9070 XT"
-CPU_HWMON = Path("/sys/devices/pci0000:00/0000:00:18.3/hwmon")  # k10temp
+INTEL = not (GPU / "gpu_busy_percent").exists()   # the laptop; else the desktop
+if INTEL:
+    GPU = Path("/sys/bus/pci/devices/0000:00:02.0")
+    GPU_NAME = "Intel Arc B390"
+    CPU_HWMON = Path("/sys/devices/platform/coretemp.0/hwmon")
+else:
+    GPU_NAME = "Radeon RX 9070 XT"
+    CPU_HWMON = Path("/sys/devices/pci0000:00/0000:00:18.3/hwmon")  # k10temp
 HISTORY = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "waybar-hardware.history"
 HISTORY_SECONDS = 300
 
@@ -52,8 +59,8 @@ def hwmon(device):
 def cpu_name():
     for line in Path("/proc/cpuinfo").read_text().splitlines():
         if line.startswith("model name"):
-            return line.split(":", 1)[1].replace("Processor", "").split("-Core")[0] \
-                .rsplit(" ", 1)[0].strip()
+            name = re.sub(r"\(R\)|\(TM\)|\d+-Core|Processor", "", line.split(":", 1)[1])
+            return " ".join(name.split())
     return "CPU"
 
 
@@ -88,7 +95,7 @@ def disks():
     for line in Path("/proc/self/mountinfo").read_text().splitlines():
         fields, rest = line.split(" - ", 1)
         mountpoint = fields.split()[4]
-        source = rest.split()[1]
+        source = partition(rest.split()[1])
         if not source.startswith(("/dev/nvme", "/dev/sd")) or source in seen \
                 or mountpoint.startswith("/boot"):
             continue
@@ -106,6 +113,15 @@ def disks():
         model = read(controller / "model", drive)
         result.append((mountpoint, used, total, temp, model))
     return result
+
+
+def partition(source):
+    """The partition under an encrypted volume; anything else as it is."""
+    if source.startswith("/dev/mapper/"):
+        below = list(Path("/sys/class/block", Path(source).resolve().name, "slaves").glob("*"))
+        if len(below) == 1:
+            return f"/dev/{below[0].name}"
+    return source
 
 
 def history():
@@ -263,10 +279,11 @@ def panel(box):
         box.append(row(ui["gpu"], ui["gpu_info"], spacing=14))
         ui["gpu_graph"] = Graph()
         box.append(ui["gpu_graph"].widget)
-        ui["gpu_more"] = label("", "dim")
-        box.append(ui["gpu_more"])
-        ui["vram"], ui["vram_text"] = Bar(), amount()
-        box.append(row(name("VRAM"), ui["vram"].widget, ui["vram_text"]))
+        if not INTEL:   # no more sensors there, and no memory of its own
+            ui["gpu_more"] = label("", "dim")
+            box.append(ui["gpu_more"])
+            ui["vram"], ui["vram_text"] = Bar(), amount()
+            box.append(row(name("VRAM"), ui["vram"].widget, ui["vram_text"]))
 
         box.append(label("Memory", "heading"))
         ui["ram"], ui["ram_text"] = Bar(), amount()
@@ -285,7 +302,7 @@ def panel(box):
         box.append(label("Graphs: the last 5 minutes", "dim", "footer"))
         return ui
 
-    state = {"times": cpu_times(), "live": []}
+    state = {"times": cpu_times(), "asleep": gpu_asleep(), "live": []}
 
     def update(ui):
         times = cpu_times()
@@ -298,7 +315,11 @@ def panel(box):
         # The bar's history has a point every 3 s; the panel's own readings
         # fill in the seconds since its last one, so the graphs move every second.
         cpu_now = sum(loads) / len(loads) * 100 if loads else 0
-        gpu_now = number(GPU / "gpu_busy_percent")
+        if INTEL:
+            before, state["asleep"] = state["asleep"], gpu_asleep()
+            gpu_now = awake_percent(before, state["asleep"])
+        else:
+            gpu_now = number(GPU / "gpu_busy_percent")
         now = time.time()
         state["live"].append((now, cpu_now, gpu_now))
         rows = history()
@@ -316,19 +337,24 @@ def panel(box):
         ccd_text = "  ·  CCDs " + " / ".join(f"{t}°C" for t in ccds if t) if any(ccds) else ""
         ui["load"].set_label(f"Load {load}{ccd_text}")
 
-        gpu_mon = hwmon(GPU)
-        temps = [number(gpu_mon / f"temp{i}_input") // 1000 for i in (1, 2, 3)] if gpu_mon else [0, 0, 0]
-        watts = number(gpu_mon / "power1_average") / 1e6 if gpu_mon else 0
-        cap = number(gpu_mon / "power1_cap") / 1e6 if gpu_mon else 0
-        clock = number(gpu_mon / "freq1_input") / 1e6 if gpu_mon else 0
-        fan = number(gpu_mon / "fan1_input") if gpu_mon else 0
         ui["gpu"].set_label(f"{gpu_now}%")
-        ui["gpu_info"].set_label(f"{temps[1]}°C   {watts:.0f} W of {cap:.0f} W")
-        ui["gpu_more"].set_label(f"Edge {temps[0]}°C · memory {temps[2]}°C · "
-                                 f"{clock:.0f} MHz · fan {fan} rpm")
-        used, total = number(GPU / "mem_info_vram_used"), number(GPU / "mem_info_vram_total")
-        ui["vram"].set(used / total if total else 0)
-        ui["vram_text"].set_label(f"{size(used)} / {size(total)}")
+        if INTEL:
+            freq = GPU / "tile0/gt0/freq0"
+            ui["gpu_info"].set_label(f"awake   {number(freq / 'act_freq')} MHz "
+                                     f"of {number(freq / 'rp0_freq')} MHz")
+        else:
+            gpu_mon = hwmon(GPU)
+            temps = [number(gpu_mon / f"temp{i}_input") // 1000 for i in (1, 2, 3)] if gpu_mon else [0, 0, 0]
+            watts = number(gpu_mon / "power1_average") / 1e6 if gpu_mon else 0
+            cap = number(gpu_mon / "power1_cap") / 1e6 if gpu_mon else 0
+            clock = number(gpu_mon / "freq1_input") / 1e6 if gpu_mon else 0
+            fan = number(gpu_mon / "fan1_input") if gpu_mon else 0
+            ui["gpu_info"].set_label(f"{temps[1]}°C   {watts:.0f} W of {cap:.0f} W")
+            ui["gpu_more"].set_label(f"Edge {temps[0]}°C · memory {temps[2]}°C · "
+                                     f"{clock:.0f} MHz · fan {fan} rpm")
+            used, total = number(GPU / "mem_info_vram_used"), number(GPU / "mem_info_vram_total")
+            ui["vram"].set(used / total if total else 0)
+            ui["vram_text"].set_label(f"{size(used)} / {size(total)}")
 
         used, total, swap_used, swap_total = memory()
         ui["ram"].set(used / total)
@@ -345,6 +371,17 @@ def panel(box):
     ui = build()
     GLib.timeout_add(300, lambda: update(ui) and False)   # first per-thread sample
     GLib.timeout_add_seconds(1, update, ui)
+
+
+def gpu_asleep():
+    """Now, and how long Intel graphics have slept since boot, both in ms."""
+    return time.monotonic() * 1000, number(GPU / "tile0/gt0/gtidle/idle_residency_ms")
+
+
+def awake_percent(before, after):
+    """Stands in for GPU use, which Intel graphics don't report; too high under light load."""
+    elapsed, asleep = after[0] - before[0], after[1] - before[1]
+    return round(max(0, min(100, 100 - 100 * asleep / elapsed))) if elapsed else 0
 
 
 if __name__ == "__main__":

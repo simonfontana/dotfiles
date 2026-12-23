@@ -3,16 +3,31 @@
 # Runs for as long as Waybar does and prints one line of JSON every 3 s.
 #
 # hwmon numbers change between boots, so the sensors are found by device:
-# k10temp (CPU) and the RX 9070 XT.
+# k10temp (CPU) and the RX 9070 XT on the desktop, coretemp and the built-in
+# Intel graphics on the laptop. On the laptop, don't read acpitz or the asus
+# sensors instead: polling them has been linked to freezes on that model.
 #
-# It also keeps the last 5 minutes (time, CPU %, GPU %, CPU °C, GPU °C) in
-# $XDG_RUNTIME_DIR, for the graphs in the hardware popup (~/.local/bin/hardware).
+# Intel graphics report no use and no temperature. What stands in for use is
+# the share of time they weren't asleep, which reads too high under light load.
+#
+# It also keeps the last 5 minutes (time, CPU %, GPU %, CPU °C, GPU °C or
+# 0 if unknown) in $XDG_RUNTIME_DIR, for the graphs in the hardware popup (~/.local/bin/hardware).
 
 set -uo pipefail
 
 gpu=/sys/bus/pci/devices/0000:03:00.0
-cpu_hwmon=$(echo /sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon*)
-gpu_hwmon=$(echo "$gpu"/hwmon/hwmon*)
+if [[ -e $gpu/gpu_busy_percent ]]; then
+    intel=""
+    cpu_hwmon=$(echo /sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon*)
+    gpu_hwmon=$(echo "$gpu"/hwmon/hwmon*)
+    cpu_critical=90
+else
+    intel=yes
+    cpu_hwmon=$(echo /sys/devices/platform/coretemp.0/hwmon/hwmon*)
+    gpu_asleep=/sys/bus/pci/devices/0000:00:02.0/tile0/gt0/gtidle/idle_residency_ms
+    cpu_critical=100   # where it starts to slow itself down
+    prev_asleep=$(<"$gpu_asleep") prev_ms=$((${EPOCHREALTIME/[.,]/} / 1000))
+fi
 
 history_file=$XDG_RUNTIME_DIR/waybar-hardware.history
 history=()
@@ -36,20 +51,30 @@ while sleep 3; do
     disk=$(df -h --output=avail / | tail -1 | tr -d ' ')
 
     cpu_temp=$(celsius "$cpu_hwmon/temp1_input")
-    gpu_temp=$(celsius "$gpu_hwmon/temp2_input")
-    gpu_busy=$(<"$gpu/gpu_busy_percent")
+    if [[ $intel ]]; then
+        asleep=$(<"$gpu_asleep") ms=$((${EPOCHREALTIME/[.,]/} / 1000))
+        gpu_busy=$((100 - 100 * (asleep - prev_asleep) / (ms - prev_ms)))
+        gpu_busy=$((gpu_busy < 0 ? 0 : gpu_busy > 100 ? 100 : gpu_busy))
+        prev_asleep=$asleep prev_ms=$ms
+        gpu_temp=0
+        gpu_text="$gpu_busy% awake"
+    else
+        gpu_temp=$(celsius "$gpu_hwmon/temp2_input")
+        gpu_busy=$(<"$gpu/gpu_busy_percent")
+        gpu_text="$gpu_busy%   $gpu_temp°C (junction)"
+    fi
 
     history+=("$(date +%s) $cpu $gpu_busy $cpu_temp $gpu_temp")
     (( ${#history[@]} > 100 )) && history=("${history[@]:1}")
     printf '%s\n' "${history[@]}" >"$history_file.tmp" && mv "$history_file.tmp" "$history_file"
 
     class=""
-    (( cpu_temp >= 90 || gpu_temp >= 100 )) && class=critical
+    (( cpu_temp >= cpu_critical || gpu_temp >= 100 )) && class=critical
 
     tooltip=$(printf '%s\n' \
         "CPU      $cpu%   $cpu_temp°C" \
         "Load     $load" \
-        "GPU      $gpu_busy%   $gpu_temp°C (junction)" \
+        "GPU      $gpu_text" \
         "Memory   $mem" \
         "Disk     $disk free on /")
 
