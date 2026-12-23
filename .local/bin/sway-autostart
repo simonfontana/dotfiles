@@ -5,9 +5,11 @@
 
 # KWallet asks the desktop portal for the dark theme as it starts. The portal
 # refuses to start until sway-systemd's session script has started the
-# graphical session, which runs alongside this script.
-for _ in $(seq 100); do
-    systemctl --user -q is-active graphical-session.target && break
+# graphical session, which runs alongside this script. sway-session may first
+# wait up to a minute for an earlier session to stop; graphical-session.target
+# can still be active then, but sway-session.target is not.
+for _ in $(seq 700); do
+    systemctl --user -q is-active sway-session.target && break
     sleep 0.1
 done
 

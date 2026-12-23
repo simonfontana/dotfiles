@@ -90,7 +90,7 @@ Delete this file when the list is done.
 
 - [x] 14. Base config: upstream or Fedora stock config, included or copied; start from vanilla
   - `~/.config/sway/config` starts as a copy of Fedora's `/etc/sway/config`, which is Sway's upstream default; later items change it one at a time. Including the stock file was rejected: its bar cannot be removed and every change would be an override.
-  - It keeps the stock `include /etc/sway/config.d/*`, which loads Fedora's sway-systemd session setup.
+  - Settled later: the stock `include /etc/sway/config.d/*`, which loads Fedora's sway-systemd session setup, is replaced by its cgroups file and `~/.local/bin/sway-session`. That script waits for an earlier session to finish stopping before it runs sway-systemd's session script; otherwise a quick re-login could leave Sway without its services. Other files in that folder are no longer loaded.
   - foot runs as a server: foot's own socket unit is wanted by `sway-session.target`, so it starts in Sway but not in Plasma, and `$term` is `footclient`.
   - The Fedora Sway Spin's `sway-config-fedora` was skipped: a finished desktop rather than vanilla.
 - [x] 15. Keyboard: repeat rate, altgr-intl

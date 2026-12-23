@@ -12,7 +12,9 @@ ExecStart=/usr/bin/wlsunset -s 22:00 -S 07:00 -d 1800 -t 4000 -T 6500
 # While wlsunset runs it owns the screen's colour curve; stopped, Sway has it
 # back (for HDR). $mod+n and the game watcher start and stop this unit.
 ExecStartPost=-/usr/bin/notify-send -a "Night light" -u low -i weather-clear-night "Night light on"
-ExecStopPost=-/usr/bin/notify-send -a "Night light" -u low -i weather-clear "Night light off"
+# busctl rather than notify-send, which at logout waits for a notification
+# daemon that is gone, and held up the whole session's stop for 45 s.
+ExecStopPost=-/usr/bin/busctl --user --quiet --auto-start=no --timeout=2 -- call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications Notify susssasa{sv}i "Night light" 0 weather-clear "Night light off" "" 0 1 urgency y 0 -1
 # Waybar's night light module reads the state again on this signal.
 ExecStartPost=-/usr/bin/pkill -RTMIN+8 -x waybar
 ExecStopPost=-/usr/bin/pkill -RTMIN+8 -x waybar

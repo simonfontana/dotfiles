@@ -1,0 +1,30 @@
+#!/bin/sh
+# Start sway-systemd's session script once an earlier session has finished
+# stopping. Sway runs this once at login.
+#
+# After a quick logout and login, systemd refuses to start sway-session.target
+# while the old session's units are still stopping, and nothing tries again.
+# The old session script then unsets WAYLAND_DISPLAY and the rest, which by
+# then are the new session's. Without the target there is no swayidle, so the
+# screen never locks.
+
+session=/usr/libexec/sway-systemd/session.sh
+
+old_session_stopping() {
+    # A session that is up isn't stopping: this Sway runs inside it, and the
+    # session script refuses to start a second one.
+    systemctl --user -q is-active sway-session.target && return 1
+    # The old script exits once its units have stopped and it has unset the
+    # variables.
+    pgrep -u "$(id -u)" -f "^/usr/bin/sh $session" >/dev/null && return 0
+    # Plasma has no such script, and some units stop just after Sway's exits.
+    systemctl --user list-jobs --plain --no-legend | grep -q ' stop '
+}
+
+# Units get 45 s to stop. Start anyway after a minute.
+for _ in $(seq 600); do
+    old_session_stopping || break
+    sleep 0.1
+done
+
+exec "$session"

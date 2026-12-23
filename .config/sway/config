@@ -318,7 +318,11 @@ bar {
     swaybar_command waybar
 }
 
-include /etc/sway/config.d/*
+# Fedora's sway-systemd, by hand: its 10-systemd-session.conf would run the
+# session script at once, and sway-session first waits for an earlier session
+# to finish stopping.
+include /etc/sway/config.d/10-systemd-cgroups.conf
+exec ~/.local/bin/sway-session
 
 # Settings for one kind of machine, such as config.d/laptop.conf##class.laptop,
 # which yadm links to laptop.conf only on machines of that class. *.conf rather
