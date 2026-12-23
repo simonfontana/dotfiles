@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Fedora packages only the laptop needs, each commented with its checklist item
+
+set -euo pipefail
+
+packages=(
+    network-manager-applet   # 40. Wi-Fi in the bar's tray
+)
+
+if ! rpm -q "${packages[@]}" >/dev/null; then
+    sudo dnf install -y "${packages[@]}"
+fi

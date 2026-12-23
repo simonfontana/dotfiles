@@ -343,7 +343,8 @@ Delete this file when the list is done.
   - `main` is GitHub's default branch now. Item 1 had waited for it to set up a machine; it was switched before the laptop install proves that.
 - [ ] 40. Laptop: brightness keys, touchpad, battery, Wi-Fi, lid, power, scaling; done on the laptop
   - Laptop-only settings go in `~/.config/sway/config.d/laptop.conf##class.laptop` and other `##class.laptop` files (item 49).
-  - To decide there: touchpad (tap, scrolling), a low-battery notification (the bar is hidden; poweralertd and batsignal aren't in Fedora), `nm-applet --indicator` in the tray for Wi-Fi (item 29), suspend when idle on battery, power profiles (tuned-ppd, Fedora's default), screen scale.
+  - To decide there: touchpad (tap, scrolling), a low-battery notification (the bar is hidden; poweralertd and batsignal aren't in Fedora), suspend when idle on battery, power profiles (tuned-ppd, Fedora's default), screen scale.
+  - Wi-Fi: `nm-applet` in the bar's tray (item 29), installed only on the laptop. Its package's own autostart entry starts it in Sway and skips Plasma, which has its own, so no unit is needed. It needs no `--indicator` either: Waybar's tray shows it without.
   - Intel quirks: the bar's hardware module and panel read this PC's AMD sensors at fixed paths (item 36); Intel's CPU sensor is `coretemp`, and Intel graphics don't report how busy they are.
   - Brightness, decided: own `~/.local/bin/brightness`, like `volume`: brightnessctl, 5% steps on its exponential curve (`-e4`), floor at raw 1 (`-n1`), the dimmest level above off, as Plasma's powerdevil does (some panels turn off at 0). A swaync pop-up shows brightnessctl's own percentage, which follows the curve.
   - Keyboard backlight keys too; the step depends on how many levels the keyboard has (`brightnessctl -l`).
