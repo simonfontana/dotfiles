@@ -14,6 +14,7 @@
         "network",
         "wireplumber",
         "custom/hardware",
+        "power-profiles-daemon",
         "custom/weather",
         "custom/nightlight",
         "custom/notification",
@@ -82,6 +83,19 @@
         "return-type": "json",
         "on-click": "hardware",
         "format": " {}"
+    },
+
+    // Power Saver, Balanced or Performance, from tuned-ppd; a click switches to
+    // the next one. Hidden when tuned-ppd isn't running.
+    "power-profiles-daemon": {
+        "format": "{icon}",
+        "tooltip-format": "Power profile: {profile}",
+        "format-icons": {
+            "default": "\uf0e7",
+            "performance": "\uf0e7",
+            "balanced": "\uf24e",
+            "power-saver": "\uf06c"
+        }
     },
 
     // On trial. MET Norway's forecast; a click opens a small forecast under

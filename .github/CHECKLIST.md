@@ -343,7 +343,8 @@ Delete this file when the list is done.
   - `main` is GitHub's default branch now. Item 1 had waited for it to set up a machine; it was switched before the laptop install proves that.
 - [ ] 40. Laptop: brightness keys, touchpad, battery, Wi-Fi, lid, power, scaling; done on the laptop
   - Laptop-only settings go in `~/.config/sway/config.d/laptop.conf##class.laptop` and other `##class.laptop` files (item 49).
-  - To decide there: power profiles (tuned-ppd, Fedora's default).
+  - Power profiles: tuned-ppd, Fedora's default, with Waybar's own `power-profiles-daemon` module as a button in the bar to switch. Under load on battery, Power Saver drew 25% less than Balanced, but the same work took 2.7 times as long; idle, they drew the same.
+  - Left out: a tuned profile of our own for Power Saver. The stock one leaves the processor and the fans on `balanced`, because the kernel offers tuned only the modes that both have. Setting `low-power` and `quiet` as well saved nothing measurable, and with turbo on only 5% against Balanced. Fedora's `intel_lpmd` was running, which changes what `balanced` means, so measure again if it gets turned off.
   - Screen scale: 1.6, as Plasma picks; Sway's own choice, 2, makes everything too big.
   - Touchpad: tap to click and natural scrolling, both off by default in Sway. Mice keep their scroll direction.
   - Wi-Fi: `nm-applet` in the bar's tray (item 29), installed only on the laptop. Its package's own autostart entry starts it in Sway and skips Plasma, which has its own, so no unit is needed. It needs no `--indicator` either: Waybar's tray shows it without.
