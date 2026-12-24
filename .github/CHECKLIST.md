@@ -200,7 +200,7 @@ Delete this file when the list is done.
   - `~/.local/bin/sway-autostart` runs `pam_kwallet_init` once the graphical session is up, since ksecretd asks the portal for the dark theme as it starts. It then waits for the Secret Service before starting the autostart entries (item 34): kDrive reads its login as it starts, and nothing starts the Secret Service on demand, so kDrive said it was logged out.
   - A D-Bus activation file for `org.freedesktop.secrets` was rejected: an app could then start a ksecretd without the login password, which asks for it.
   - VS Code's `argv.json` sets `password-store` to `kwallet6`. In Sway it can't detect KWallet, so it would use another store and lose its logins.
-  - Signal keeps its database key unencrypted, the Flathub default. Its encrypted stores have an open bug where it can't decrypt its database (#7439), and on a one-person desktop with the wallet open at login, encryption adds little.
+  - Signal keeps its database key unencrypted, the Flathub default. Its encrypted stores have an open bug where it can't decrypt its database (#7439), and on a one-person desktop with the wallet open at login, encryption adds little. The laptop does the same: its disk is encrypted with LUKS, which covers theft while it's off.
   - oo7 was tried and rolled back. Fedora 45 made it the default for GNOME only; KDE still uses kwallet. Its migration worked, but KDE's own apps (kwalletd6) then created a second wallet that shared the migrated one's file. Revisit at item 48.
   - gnome-keyring was skipped: no reason to move the wallet.
 - [x] 34. Autostart
