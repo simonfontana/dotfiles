@@ -361,6 +361,10 @@ Delete this file when the list is done.
   - kanshi (Fedora; the Sway Spin's default) switches screen layouts when screens come and go, as autorandr did on the old work laptop. shikane isn't packaged.
   - The laptop's screen off with the lid closed while docked (`bindswitch lid`).
   - Multi-screen keys dropped for one screen: `mouse_warping` (item 16), workspaces pinned to outputs and moving workspaces between them (item 20), and whether `$mod+Ctrl+hjkl` stays on resizing (item 21).
+- [ ] 61. Automatic brightness on the laptop: screen, keyboard, both or neither
+  - The bootstrap gives the light sensor its firmware (`expertbook`), but nothing in Sway uses the sensor yet.
+  - Screen: wluma is one option. Check how it gets along with the brightness keys (item 40).
+  - Keyboard: `keyboard-backlight-auto` from the asus-expertbook-linux repo follows Windows 11's curve. It's written for Arch, so check it on Fedora.
 - [ ] 50. Cleanup: delete the old clone, the old GitHub branches and `draft-2026-10`; move "To try" somewhere that outlives this file
 
 ## To try

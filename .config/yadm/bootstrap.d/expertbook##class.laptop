@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fixes for the laptop, an ASUS ExpertBook Ultra (B9406CAA), from
 # https://github.com/burakgon/asus-expertbook-linux, whose installer doesn't
-# support Fedora. Both apply from the next boot.
+# support Fedora. All apply from the next boot.
 
 set -euo pipefail
 
@@ -40,4 +40,23 @@ MatchProduct=0x4F05
 MatchDMIModalias=dmi:*svnASUS*:pn*B9406*
 AttrEventCode=-ABS_MT_PRESSURE;-ABS_PRESSURE;
 QUIRKS
+fi
+
+# Light sensor: it sits behind Intel's sensor hub, which only starts with
+# firmware signed by ASUS. linux-firmware has none, so take it from ASUS's
+# Windows driver, an installer with a 7z archive inside. The kernel looks for
+# this file name, made from checksums of the vendor and product names. The
+# driver loads from the initramfs, so the file has to be in there too; new
+# kernels get it by themselves.
+firmware=/lib/firmware/updates/intel/ish/ish_ptl_59b8d9f2_6f5619d0.bin
+if [[ ! -e $firmware ]]; then
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    curl -fL -o "$tmp/driver.exe" https://dlcdnets.asus.com/pub/ASUS/Commercial_NB/Image/Driver/Chipset/48695/SensorHub_CC_Intel_Z_V5.8.62.0_48695.exe
+    sha256sum -c <<<"ae21b72de686cb29c9f184cfe60680ff52728bacfaeb1e2ead3fbffd792224b3  $tmp/driver.exe"
+    dd if="$tmp/driver.exe" of="$tmp/driver.7z" iflag=skip_bytes,count_bytes skip=4283536 count=1059104 status=none
+    bsdtar -xOf "$tmp/driver.7z" '*/AsusSign_ishS_SI_B9406CAA_5.8.1.7783.bin' >"$tmp/ish.bin"
+    sudo install -D -m 644 "$tmp/ish.bin" "$firmware"
+    echo "Rebuilding the initramfs with the light sensor's firmware"
+    sudo dracut --force --regenerate-all
 fi
