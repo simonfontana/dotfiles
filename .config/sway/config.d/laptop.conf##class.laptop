@@ -1,8 +1,9 @@
 # Only on machines with the yadm class laptop
 
-# Sway picks 2 for this 2880x1800 panel, which makes everything too big. 1.6 is
-# Plasma's choice, and divides the panel into whole pixels: 1800x1125.
-output eDP-1 scale 1.6
+# Sway picks 2 for this 2880x1800 panel, which makes everything too big. 1.65 is
+# slightly bigger than Plasma's choice of 1.6. It doesn't divide the panel into
+# whole pixels, so Sway rounds the desktop down to 1745x1090.
+output eDP-1 scale 1.65
 
 # Tap to click: one finger left, two right, three middle. The page follows
 # the fingers when scrolling, as on a phone; mice keep their direction.
