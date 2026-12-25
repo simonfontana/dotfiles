@@ -4,17 +4,24 @@
 #
 #   brightness up | down
 
+# Go to the next multiple of 5, rather than adding 5 to the current level: the
+# lowest level is 26% (-n3 below), which would offset every step after it.
+current=$(brightnessctl --machine-readable -c backlight -e4 info | cut -d, -f4 | tr -d %)
+[ -n "$current" ] || exit 1
+
 case $1 in
-    up)   step=5%+ ;;
-    down) step=5%- ;;
+    up)   target=$(( current / 5 * 5 + 5 )) ;;
+    down) target=$(( (current + 4) / 5 * 5 - 5 )) ;;
     *) echo "usage: brightness up|down" >&2; exit 2 ;;
 esac
+[ "$target" -lt 0 ] && target=0
+[ "$target" -gt 100 ] && target=100
 
 # -c: only screens, as brightnessctl also controls LEDs such as Caps Lock.
 # -e4: steps on an exponential curve, which look even to the eye.
 # -n3: stop at 3 of 704; at 1 the ExpertBook's screen is completely black.
 # Prints "intel_backlight,backlight,573,95%,704".
-state=$(brightnessctl --machine-readable -c backlight -e4 -n3 set "$step") || exit
+state=$(brightnessctl --machine-readable -c backlight -e4 -n3 set "$target%") || exit
 percent=$(echo "$state" | cut -d, -f4 | tr -d %)
 
 # As in ~/.local/bin/volume: each press replaces the last pop-up, and none
