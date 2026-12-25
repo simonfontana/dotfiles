@@ -2,11 +2,13 @@
 # /// script
 # dependencies = ["fonttools"]
 # ///
-"""Draws the font behind Waybar's seconds circle (~/.local/bin/waybar-seconds).
+"""Draws the font behind Waybar's seconds ring (~/.local/bin/waybar-seconds).
 
-One glyph per second, U+100000 to U+10003B: a ring, filled clockwise from the
-top. Icon fonts stop at eighths. The font is in yadm, so this only needs to run
-again to change how the circle looks.
+One glyph per second, U+100000 to U+10003B: a thin ring that thickens
+clockwise from the top. A glyph has a single colour, so the part still to come
+is thin instead of darker. The font is in yadm, so this only needs to run again
+to change how the ring looks; reload Sway after that, since a running Waybar
+keeps the old font.
 """
 
 from math import cos, radians, sin
@@ -21,13 +23,14 @@ FIRST = 0x100000
 
 # In thousandths of the font size
 WIDTH, CENTRE_Y = 900, 275
-RADIUS, STROKE = 400, 75
+RADIUS = 400
+STROKE, TRACK = 140, 40  # the seconds passed, and those to come
 
 
 def main():
     names = [f"second{s}" for s in range(60)]
     glyphs = {".notdef": TTGlyphPen(None).glyph()}
-    glyphs |= {name: circle(second) for second, name in enumerate(names)}
+    glyphs |= {name: ring(second) for second, name in enumerate(names)}
 
     font = FontBuilder(1000, isTTF=True)
     font.setupGlyphOrder(list(glyphs))
@@ -44,17 +47,21 @@ def main():
     )
     font.setupPost()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    font.save(OUTPUT)
+    # Swap the file in whole: a running Waybar may have the old one mapped
+    new = OUTPUT.with_suffix(".new")
+    font.save(new)
+    new.replace(OUTPUT)
 
 
-def circle(second):
+def ring(second):
     pen = TTGlyphPen(None)
-    draw(pen, arc(RADIUS, 0, 358))
-    draw(pen, reversed(arc(RADIUS - STROKE, 0, 358)))  # reversed cuts a hole
+    middle = RADIUS - STROKE / 2
+    draw(pen, arc(middle + TRACK / 2, 0, 358))
+    draw(pen, reversed(arc(middle - TRACK / 2, 0, 358)))  # reversed cuts a hole
     if second:
-        # A little under the ring, so that no gap shows between them
-        wedge = arc(RADIUS - STROKE / 2, 0, second * 6)
-        draw(pen, [(WIDTH / 2, CENTRE_Y), *wedge])
+        outer = arc(RADIUS, 0, second * 6)
+        inner = arc(RADIUS - STROKE, 0, second * 6)
+        draw(pen, [*outer, *reversed(inner)])
     return pen.glyph()
 
 

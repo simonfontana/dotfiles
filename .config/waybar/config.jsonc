@@ -166,7 +166,7 @@
         "on-click": "calendar"
     },
 
-    // On trial. The seconds as a small circle that fills up over the minute
+    // The seconds as a small ring that fills up over the minute
     // (~/.local/bin/waybar-seconds); the clock's tooltip has the exact ones.
     "custom/seconds": {
         "exec": "waybar-seconds",
