@@ -15,6 +15,7 @@
         "wireplumber",
         "custom/hardware",
         "power-profiles-daemon",
+        "battery",
         "custom/weather",
         "custom/nightlight",
         "custom/notification",
@@ -96,6 +97,20 @@
             "balanced": "\uf24e",
             "power-saver": "\uf06c"
         }
+    },
+
+    // Charge. The icon has a bolt while charging, and is a plug on a charger
+    // that isn't charging it; the tooltip has the time left and the power
+    // drawn. Red from 20%, where battery-warning also warns. Hidden without a
+    // battery.
+    "battery": {
+        "states": { "low": 20 },
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "\uf1e6 {capacity}%",
+        "format-full": "\uf1e6 {capacity}%",
+        "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
+        "tooltip-format": "{timeTo}\n{power:.1f} W"
     },
 
     // On trial. MET Norway's forecast; a click opens a small forecast under

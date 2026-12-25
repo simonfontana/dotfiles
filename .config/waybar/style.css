@@ -70,6 +70,7 @@ tooltip label {
 
 /* States worth noticing */
 #custom-hardware.critical,
+#battery.low.discharging,
 #systemd-failed-units.degraded,
 #network.disconnected {
     color: #ff5555;
