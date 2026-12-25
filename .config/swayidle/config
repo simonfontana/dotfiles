@@ -17,5 +17,10 @@ timeout 1200 'systemctl --user start suspend-on-battery.service' resume 'systemc
 
 # Lock before suspend, and on `loginctl lock-session`. These two also make
 # swayidle watch logind, which is how it sees screensaver-bridge's inhibits.
-before-sleep 'swaylock -f -c 000000'
-lock 'swaylock -f -c 000000'
+#
+# swaylock hides the mouse cursor, but Sway only tells it about the cursor once
+# it moves (https://github.com/swaywm/sway/issues/8342), hence the empty move.
+# The sleep gives swaylock time to draw first. Not for the timeout above: the
+# move counts as activity, so it would turn the screen back on.
+before-sleep 'swaylock -f -c 000000 && sleep 0.2 && swaymsg "seat seat0 cursor move 0 0"'
+lock 'swaylock -f -c 000000 && sleep 0.2 && swaymsg "seat seat0 cursor move 0 0"'
