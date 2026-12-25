@@ -7,12 +7,15 @@
 #
 # Sessions are started through a zsh login shell (see environments), as SDDM
 # did, so they get PATH and EDITOR from ~/.config/zsh/.zshenv.
+#
+# Also installs the lock screen's PAM file (swaylock).
 
 set -euo pipefail
 
 src=~/.config/yadm/system
 
-for file in greetd/config.toml greetd/sway-config greetd/environments pam.d/greetd; do
+for file in greetd/config.toml greetd/sway-config greetd/environments \
+    pam.d/greetd pam.d/swaylock; do
     if ! cmp -s "$src/etc/$file" "/etc/$file"; then
         sudo install -m 644 "$src/etc/$file" "/etc/$file"
     fi

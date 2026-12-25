@@ -1,0 +1,10 @@
+#%PAM-1.0
+# Installed to /etc/pam.d/ by ~/.config/yadm/bootstrap.d/login-screen
+#
+# The password first, then the fingerprint reader. Fedora's file has them the
+# other way around, so a typed password waits for a finger. swaylock only asks
+# PAM after Enter: press it with nothing typed, then touch the reader. A wrong
+# password also waits for a finger, hence the short timeout.
+auth       sufficient  pam_unix.so
+auth       sufficient  pam_fprintd.so timeout=10
+auth       required    pam_deny.so

@@ -42,7 +42,7 @@ yadm bootstrap
 
 Log out and pick Sway on the login screen.
 
-A laptop logs in by itself from the next boot, so only do this with an encrypted disk. Without a login password nothing unlocks KWallet, so give `kdewallet` an empty password in KWalletManager.
+A laptop logs in by itself from the next boot, so only do this with an encrypted disk. Without a login password nothing unlocks KWallet, so give `kdewallet` an empty password in KWalletManager. To unlock the screen with a finger, run `fprintd-enroll`; on the lock screen, press Enter and then touch the reader.
 
 Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number prefix sets the order. Scripts that only apply to one distro have a `##distro.<name>` suffix, and yadm links the matching one into place.
 
