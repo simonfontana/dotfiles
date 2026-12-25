@@ -17,6 +17,16 @@ done
 # without a prompt.
 /usr/libexec/pam_kwallet_init
 
+# Without a login password (automatic login on the laptop) PAM hasn't started
+# KWallet's Secret Service, so start it here. The wallet opens without a prompt
+# if its own password is empty.
+if [ -z "$PAM_KWALLET5_LOGIN" ]; then
+    gdbus call --session --dest org.freedesktop.DBus \
+        --object-path /org/freedesktop/DBus \
+        --method org.freedesktop.DBus.StartServiceByName \
+        org.kde.secretservicecompat 0
+fi
+
 # kDrive reads its login from the Secret Service as soon as it starts, and
 # nothing starts the Secret Service on demand.
 gdbus wait --session --timeout 10 org.freedesktop.secrets

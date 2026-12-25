@@ -1,0 +1,18 @@
+# Installed to /etc/greetd/ by ~/.config/yadm/bootstrap.d/login-screen.
+# yadm fills in config.toml from config.toml##template; edit the template.
+
+[terminal]
+vt = 1
+
+# The login screen: gtkgreet in a minimal Sway
+[default_session]
+command = "sway --config /etc/greetd/sway-config"
+user = "greetd"
+
+{% if yadm.class == "laptop" %}
+# Log in without asking, once per boot; after logging out the login screen
+# shows. Only for an encrypted disk, whose passphrase then guards the boot.
+[initial_session]
+command = "zsh -lc sway"
+user = "{{ yadm.user }}"
+{% endif %}

@@ -3,8 +3,9 @@
 #
 # Fedora's /usr/lib/pam.d/greetd with force_run on the KDE wallet session
 # lines: greetd opens the session as a tty, so without it the wallet isn't
-# unlocked with the login password.
-auth       substack    system-auth
+# unlocked with the login password. And password-auth instead of system-auth
+# for auth: the same without the fingerprint reader, which can't unlock it.
+auth       substack    password-auth
 -auth       optional    pam_gnome_keyring.so
 -auth       optional    pam_kwallet5.so
 -auth       optional    pam_kwallet.so

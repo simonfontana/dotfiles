@@ -148,6 +148,7 @@ Delete this file when the list is done.
   - Config is kept in `~/.config/yadm/system/` and installed by the bootstrap; SDDM stays installed as the way back.
   - Sessions start through `zsh -lc`, as SDDM did; greetd's own `sh` would skip `.zshenv`.
   - greetd marks the session as a tty, so the KDE wallet's login unlock needs `force_run`, in a copy of Fedora's PAM file.
+  - The laptop logs in by itself, once per boot (greetd's `initial_session`): the disk passphrase already guards the boot. KWallet then gets no password, so the wallet's own is empty and `sway-autostart` starts ksecretd. The login screen after logging out takes only the password, since a fingerprint can't unlock the wallet.
 - [x] 25. Lock and idle: screen off, lock, apps keeping the screen awake
   - The screen goes off after 10 minutes idle and locks 10 seconds later; touching the mouse or a key in between brings it back without a password, as GNOME and Plasma do. It also locks before suspend and on `loginctl lock-session`. The i3 setup locked after X's 10-minute screensaver too.
   - swayidle and swaylock, both stock. swaylock is black (`-c 000000`); its default light grey is the worst colour for the OLED. swayidle runs as a user unit wanted by `sway-session.target`, with its events in `~/.config/swayidle/config`.
