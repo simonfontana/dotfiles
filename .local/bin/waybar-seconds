@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Waybar's seconds: a small circle beside the time that fills up over the
+# minute, a step every second, and is empty again when the minute changes.
+# The circles are a font of their own, drawn by ~/.local/lib/waybar/seconds-font.
+# Runs for as long as Waybar does. It sleeps until the next whole second, so
+# the circle changes in step with the real time.
+
+set -uo pipefail
+
+main() {
+    local now
+    while true; do
+        now=${EPOCHREALTIME/[.,]/}   # microseconds
+        circle $((now / 1000000 % 60)) || exit   # Waybar is gone
+        sleep "$(printf '0.%06d' $((999999 - now % 1000000)))"
+    done
+}
+
+circle() {
+    local code
+    printf -v code '%x' $((0x100000 + $1))
+    printf "\U$code\n"
+}
+
+main

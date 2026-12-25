@@ -17,9 +17,10 @@
         "power-profiles-daemon",
         "battery",
         "custom/weather",
+        "clock",
+        "custom/seconds",
         "custom/nightlight",
         "custom/notification",
-        "clock",
         "tray"
     ],
 
@@ -156,11 +157,20 @@
     },
 
     // A click opens a month calendar with Sweden's red days
-    // (~/.local/bin/calendar); hovering gives the date and week number.
+    // (~/.local/bin/calendar); hovering gives the full date, the week number and
+    // the time with seconds, which is why it updates every second.
     "clock": {
         "interval": 1,
-        "format": "{:%Y-%m-%d %H:%M:%S}",
-        "tooltip-format": "{:%A %-d %B %Y · week %V}",
+        "format": "<span color='#aaaaaa'>{0:%a %e %b}</span> <b>{0:%H:%M}</b>",
+        "tooltip-format": "{:%A %e %B %Y\nWeek %V\n%H:%M:%S}",
+        "on-click": "calendar"
+    },
+
+    // On trial. The seconds as a small circle that fills up over the minute
+    // (~/.local/bin/waybar-seconds); the clock's tooltip has the exact ones.
+    "custom/seconds": {
+        "exec": "waybar-seconds",
+        "tooltip": false,
         "on-click": "calendar"
     },
 

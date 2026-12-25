@@ -68,6 +68,31 @@ tooltip label {
     padding: 0 6px;
 }
 
+#clock {
+    padding-right: 0;
+}
+
+/* The seconds belong to the clock: close to it, in the date's grey, and
+   larger so that the filled part can be read */
+#custom-seconds {
+    margin-left: -3px;   /* takes back most of Waybar's own gap */
+    padding: 0 6px 0 0;
+    color: #aaaaaa;
+    font-family: "Waybar Seconds";
+    font-size: 12pt;
+}
+
+/* Night light and notifications sit with the tray's icons: the same 8px
+   between them as "spacing" gives the tray */
+#custom-nightlight,
+#custom-notification {
+    padding: 0 4px;
+}
+
+#tray {
+    padding: 0 6px 0 4px;
+}
+
 /* States worth noticing */
 #custom-hardware.critical,
 #battery.low.discharging,

@@ -1,0 +1,77 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# dependencies = ["fonttools"]
+# ///
+"""Draws the font behind Waybar's seconds circle (~/.local/bin/waybar-seconds).
+
+One glyph per second, U+100000 to U+10003B: a ring, filled clockwise from the
+top. Icon fonts stop at eighths. The font is in yadm, so this only needs to run
+again to change how the circle looks.
+"""
+
+from math import cos, radians, sin
+from pathlib import Path
+
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+FAMILY = "Waybar Seconds"
+OUTPUT = Path.home() / ".local/share/fonts/WaybarSeconds/WaybarSeconds.ttf"
+FIRST = 0x100000
+
+# In thousandths of the font size
+WIDTH, CENTRE_Y = 900, 275
+RADIUS, STROKE = 400, 75
+
+
+def main():
+    names = [f"second{s}" for s in range(60)]
+    glyphs = {".notdef": TTGlyphPen(None).glyph()}
+    glyphs |= {name: circle(second) for second, name in enumerate(names)}
+
+    font = FontBuilder(1000, isTTF=True)
+    font.setupGlyphOrder(list(glyphs))
+    font.setupCharacterMap({FIRST + s: name for s, name in enumerate(names)})
+    font.setupGlyf(glyphs)
+    left = font.font["glyf"]
+    font.setupHorizontalMetrics(
+        {name: (WIDTH, getattr(left[name], "xMin", 0)) for name in glyphs}
+    )
+    font.setupHorizontalHeader(ascent=800, descent=-200)
+    font.setupNameTable({"familyName": FAMILY, "styleName": "Regular"})
+    font.setupOS2(
+        sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200
+    )
+    font.setupPost()
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    font.save(OUTPUT)
+
+
+def circle(second):
+    pen = TTGlyphPen(None)
+    draw(pen, arc(RADIUS, 0, 358))
+    draw(pen, reversed(arc(RADIUS - STROKE, 0, 358)))  # reversed cuts a hole
+    if second:
+        # A little under the ring, so that no gap shows between them
+        wedge = arc(RADIUS - STROKE / 2, 0, second * 6)
+        draw(pen, [(WIDTH / 2, CENTRE_Y), *wedge])
+    return pen.glyph()
+
+
+def arc(radius, start, end):
+    """Points every 2 degrees, clockwise from the top."""
+    return [
+        (WIDTH / 2 + radius * sin(radians(a)), CENTRE_Y + radius * cos(radians(a)))
+        for a in range(start, end + 1, 2)
+    ]
+
+
+def draw(pen, points):
+    first, *rest = [(round(x), round(y)) for x, y in points]
+    pen.moveTo(first)
+    for point in rest:
+        pen.lineTo(point)
+    pen.closePath()
+
+
+main()
