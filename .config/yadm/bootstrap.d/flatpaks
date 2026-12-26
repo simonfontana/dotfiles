@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apps from Flathub
+# Apps from Flathub. With sudo, since Flatpak can ask for the password itself.
 
 set -euo pipefail
 
@@ -8,10 +8,10 @@ apps=(
     org.signal.Signal
 )
 
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 for app in "${apps[@]}"; do
     if ! flatpak info "$app" >/dev/null 2>&1; then
-        flatpak install -y flathub "$app"
+        sudo flatpak install -y flathub "$app"
     fi
 done

@@ -3,6 +3,9 @@
 # Save this file as ~/.config/yadm/bootstrap and make it executable. It will
 # execute all executable files (excluding templates and editor backups) in the
 # ~/.config/yadm/bootstrap.d directory when run.
+#
+# Everything that needs you comes first: the sudo password, then the scripts
+# whose names start with 0. The rest runs unattended.
 
 set -eu
 
@@ -21,9 +24,35 @@ while IFS= read -r bootstrap; do
     fi
 done < <(find -L "$BOOTSTRAP_D" -type f | sort)
 
+source "${BASH_SOURCE[0]}-prompt.sh"
+
+if [[ -t 0 ]]; then
+    if ! sudo -n -v 2>/dev/null; then
+        prompt_banner "sudo password" \
+            "Type your login password and press Enter." \
+            "If it asks for a finger instead, touch the fingerprint reader."
+        sudo -v
+    fi
+    # sudo forgets the password after 5 minutes, so renew it until the end.
+    # Also keep the computer from going to sleep meanwhile.
+    while sudo -n -v; do sleep 60; done </dev/null &>/dev/null &
+    background=($!)
+    systemd-inhibit --what=sleep --who="yadm bootstrap" --why="Installing" \
+        sleep infinity </dev/null &>/dev/null &
+    background+=($!)
+    trap 'kill "${background[@]}" 2>/dev/null || true' EXIT
+fi
+
+unattended=
 for bootstrap in "${bootstraps[@]}"; do
+    if [[ -z $unattended && ${bootstrap##*/} != 0* ]]; then
+        unattended=1
+        printf '\nyadm bootstrap: the rest runs by itself, you can leave the computer.\n\n'
+    fi
     if ! "$bootstrap"; then
         echo "Error: bootstrap '$bootstrap' failed" >&2
         exit 1
     fi
 done
+
+printf '\nyadm bootstrap: done.\n'

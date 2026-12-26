@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# zsh as the login shell
+# zsh as the login shell. usermod, since chsh asks for the password itself.
 
 set -euo pipefail
 
 if [[ $(getent passwd "$USER" | cut -d: -f7) != /usr/bin/zsh ]]; then
-    chsh -s /usr/bin/zsh
+    sudo usermod -s /usr/bin/zsh "$USER"
 fi

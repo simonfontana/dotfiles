@@ -7,7 +7,7 @@ the whole mailto: link; {to}, {cc}, {bcc}, {subject} and {body} by its parts. A
 link without {mailto} or {to} can't take the address, so that is copied to the
 clipboard instead.
 
-The file isn't tracked, since the repo is public. The bootstrap's mail-accounts
+The file isn't tracked, since the repo is public. The bootstrap's 01-mail-accounts
 script creates it.
 """
 
