@@ -40,7 +40,7 @@ Then run the bootstrap. It installs the packages the dotfiles need, and can be r
 yadm bootstrap
 ```
 
-It starts with everything that needs you, each under a yellow `YADM BOOTSTRAP NEEDS YOU` line: the sudo password, the mail accounts, and on a laptop with a fingerprint reader, a finger. Steps that are already done are skipped. When it says that the rest runs by itself, you can leave the computer; keep a laptop's lid open and its charger in.
+What needs you comes early, marked with a yellow `YADM BOOTSTRAP NEEDS YOU`: the mail accounts, on a laptop with a fingerprint reader a finger, and the sudo password when a step first needs it. Steps that are already done are skipped. When it says that the rest runs by itself, you can leave the computer after typing the sudo password if it asks for it; keep a laptop's lid open and its charger in.
 
 Log out and pick Sway on the login screen.
 

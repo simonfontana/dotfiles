@@ -4,8 +4,8 @@
 # execute all executable files (excluding templates and editor backups) in the
 # ~/.config/yadm/bootstrap.d directory when run.
 #
-# Everything that needs you comes first: the sudo password, then the scripts
-# whose names start with 0. The rest runs unattended.
+# The scripts that need you have names that start with 0, so they come first. The
+# rest runs unattended, once sudo has the password if a script needs it.
 
 set -eu
 
@@ -24,18 +24,12 @@ while IFS= read -r bootstrap; do
     fi
 done < <(find -L "$BOOTSTRAP_D" -type f | sort)
 
-source "${BASH_SOURCE[0]}-prompt.sh"
-
 if [[ -t 0 ]]; then
-    if ! sudo -n -v 2>/dev/null; then
-        prompt_banner "sudo password" \
-            "Type your login password and press Enter." \
-            "If it asks for a finger instead, touch the fingerprint reader."
-        sudo -v
-    fi
+    # Shown only when a script uses sudo and it needs the password
+    export SUDO_PROMPT=$'\n\e[1;30;43m YADM BOOTSTRAP NEEDS YOU: sudo password \e[0m '
     # sudo forgets the password after 5 minutes, so renew it until the end.
     # Also keep the computer from going to sleep meanwhile.
-    while sudo -n -v; do sleep 60; done </dev/null &>/dev/null &
+    while true; do sudo -n -v || true; sleep 60; done </dev/null &>/dev/null &
     background=($!)
     systemd-inhibit --what=sleep --who="yadm bootstrap" --why="Installing" \
         sleep infinity </dev/null &>/dev/null &
@@ -47,7 +41,7 @@ unattended=
 for bootstrap in "${bootstraps[@]}"; do
     if [[ -z $unattended && ${bootstrap##*/} != 0* ]]; then
         unattended=1
-        printf '\nyadm bootstrap: the rest runs by itself, you can leave the computer.\n\n'
+        printf '\nyadm bootstrap: the rest runs by itself. You can leave the computer,\nafter typing the sudo password if it asks for it.\n\n'
     fi
     if ! "$bootstrap"; then
         echo "Error: bootstrap '$bootstrap' failed" >&2
