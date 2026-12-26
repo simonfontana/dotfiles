@@ -15,7 +15,7 @@ if [[ -e $app ]]; then
     newer=(-z "$app")
 fi
 rm -f "$app.new"
-curl -fLR "${newer[@]}" -o "$app.new" "$url"
+curl -fsSLR "${newer[@]}" -o "$app.new" "$url"
 
 if [[ -s $app.new ]]; then
     chmod +x "$app.new"
