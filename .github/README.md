@@ -40,11 +40,11 @@ Then run the bootstrap. It installs the packages the dotfiles need, and can be r
 yadm bootstrap
 ```
 
-It starts with everything that needs you, each under a yellow `YADM BOOTSTRAP NEEDS YOU` line: the sudo password and the mail accounts. Steps that are already done are skipped. When it says that the rest runs by itself, you can leave the computer; keep a laptop's lid open and its charger in.
+It starts with everything that needs you, each under a yellow `YADM BOOTSTRAP NEEDS YOU` line: the sudo password, the mail accounts, and on a laptop with a fingerprint reader, a finger. Steps that are already done are skipped. When it says that the rest runs by itself, you can leave the computer; keep a laptop's lid open and its charger in.
 
 Log out and pick Sway on the login screen.
 
-A laptop logs in by itself from the next boot, so only do this with an encrypted disk. Without a login password nothing unlocks KWallet, so give `kdewallet` an empty password in KWalletManager. To unlock the screen with a finger, run `fprintd-enroll`; on the lock screen, press Enter and then touch the reader.
+A laptop logs in by itself from the next boot, so only do this with an encrypted disk. Without a login password nothing unlocks KWallet, so give `kdewallet` an empty password in KWalletManager. To unlock the screen with a finger, press Enter on the lock screen and then touch the reader.
 
 Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number prefix sets the order. Scripts that need you start with `0`, so that they run first; they use `prompt_banner` from `~/.config/yadm/bootstrap-prompt.sh`. Scripts that only apply to one distro have a `##distro.<name>` suffix, and yadm links the matching one into place.
 

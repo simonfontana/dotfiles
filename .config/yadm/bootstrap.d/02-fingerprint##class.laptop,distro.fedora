@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Enrolls a finger for the lock screen (/etc/pam.d/swaylock) and sudo. Skipped
+# without a reader or when a finger is enrolled. The fingerprint stays on the
+# laptop. To replace it, run fprintd-delete "$USER" and this again.
+
+set -euo pipefail
+
+source ~/.config/yadm/bootstrap-prompt.sh
+
+main() {
+    if ! rpm -q "${packages[@]}" >/dev/null; then
+        sudo dnf install -y "${packages[@]}"
+    fi
+    if [[ ! -t 0 ]] || ! finger_missing; then
+        return
+    fi
+    prompt_banner "fingerprint reader" \
+        "1. Press Enter to start, or type s and Enter to skip." \
+        "2. Touch the reader with your RIGHT INDEX FINGER, then lift it." \
+        "3. Repeat until it says enroll-completed."
+    local answer
+    read -rp "Enter to start, s to skip: " answer
+    if [[ $answer != s ]]; then
+        enroll
+    fi
+}
+
+# Also false without a reader, which gives another message
+finger_missing() {
+    [[ $(LC_ALL=C fprintd-list "$USER" 2>&1) == *"has no fingers enrolled"* ]]
+}
+
+# As root, since fprintd would ask for the password again. A failure doesn't
+# stop the rest of the bootstrap.
+enroll() {
+    sudo fprintd-enroll -f right-index-finger "$USER" || true
+    if finger_missing; then
+        echo "No finger enrolled. To try again later: fprintd-enroll -f right-index-finger"
+    fi
+}
+
+packages=(fprintd fprintd-pam)
+main
