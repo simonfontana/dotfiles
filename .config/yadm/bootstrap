@@ -17,6 +17,31 @@ if [[ ! -d "$BOOTSTRAP_D" ]]; then
     exit 1
 fi
 
+# yadm links the scripts for the distro. When it doesn't recognize the distro,
+# those would be skipped without a word, so then tell yadm which one it is.
+distros=$(source /etc/os-release && echo "$ID ${ID_LIKE:-}")
+distro=
+for id in $distros; do
+    if [[ -e "$BOOTSTRAP_D/10-packages##distro.$id" ]]; then
+        distro=$id
+        break
+    fi
+done
+if [[ -z $distro ]]; then
+    echo "Error: there are no packages listed for this distro ($distros)" >&2
+    exit 1
+fi
+packages_link() { readlink "$BOOTSTRAP_D/10-packages" || true; }
+if [[ $(packages_link) != "10-packages##distro.$distro" ]]; then
+    echo "yadm didn't link the files for $distro, so setting local.distro"
+    yadm config local.distro "$distro"
+    yadm alt
+fi
+if [[ $(packages_link) != "10-packages##distro.$distro" ]]; then
+    echo "Error: yadm still doesn't link the files for $distro" >&2
+    exit 1
+fi
+
 declare -a bootstraps
 while IFS= read -r bootstrap; do
     if [[ -x "$bootstrap" && ! "$bootstrap" =~ "##" && ! "$bootstrap" =~ ~$ ]]; then
@@ -30,6 +55,7 @@ export BOOTSTRAP_LOG=~/.local/state/dotfiles/bootstrap-$(date +%F_%H-%M-%S).log
 mkdir -p "${BOOTSTRAP_LOG%/*}"
 exec > >(tee "$BOOTSTRAP_LOG") 2>&1
 echo "Logging to $BOOTSTRAP_LOG"
+echo "Files for: $distro, class $(yadm config --get-all local.class | xargs)"
 
 if [[ -t 0 ]]; then
     # Shown only when a script uses sudo and it needs the password
