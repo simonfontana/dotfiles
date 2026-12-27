@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# qBittorrent, the torrent client. It starts at login on the desktop only.
+
+set -euo pipefail
+
+if ! rpm -q qbittorrent >/dev/null; then
+    sudo dnf install -y qbittorrent
+fi

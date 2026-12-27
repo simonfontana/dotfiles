@@ -34,7 +34,7 @@ yadm config local.class laptop
 yadm alt
 ```
 
-On a personal computer, as opposed to one for work, also add the class `personal`, which brings Steam and kDrive. A machine can have several classes:
+On a personal computer, as opposed to one for work, also add the class `personal`, which brings Steam, kDrive, qBittorrent and Signal. A machine can have several classes:
 
 ```
 yadm config --add local.class personal

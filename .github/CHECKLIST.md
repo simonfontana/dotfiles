@@ -314,7 +314,7 @@ Delete this file when the list is done.
   - Agent skills and rules: the links are tracked, so the repo records which ones are on; the bootstrap clones the two repos they point into. The rules for Claude and Copilot had never loaded, since their links pointed to a folder that doesn't exist. OpenSpec's skills stay out; its own installer manages them.
   - go-task: Fedora's package instead of Cloudsmith's repo, which broke in the upgrade to Fedora 45. Fedora calls the program `go-task` and ships no completion, so `~/.local/bin/task` links to it and `.zshrc` loads the completion.
   - LM Studio is removed: no models were downloaded and it was last used in June.
-  - Flatpaks: the bootstrap installs Spotify and Signal. Spotify's access to `/media/stuff/spotify` is tracked. Jellyfin and ProtonUp-Qt stay on this PC only; Zen, Flatseal and two unused GTK themes are uninstalled.
+  - Flatpaks: the bootstrap installs Spotify, and Signal on machines with the class `personal` (item 49). Spotify's access to `/media/stuff/spotify` is tracked. Jellyfin and ProtonUp-Qt stay on this PC only; Zen, Flatseal and two unused GTK themes are uninstalled.
   - snapd is removed; it had no apps.
   - Firefox, mpv, gh, GIMP and LibreOffice were installed by hand; now the bootstrap installs them.
   - `~/.config`: of about 125 entries, mostly written by apps, only mpv's keys were worth adding (← 10 seconds back, → 30 forward).
@@ -339,7 +339,7 @@ Delete this file when the list is done.
   - Everything is shared unless it would be wrong on another machine. A touchpad block, brightness keys or a lid switch do nothing on this PC, and Waybar's battery and backlight modules hide themselves without the hardware.
   - Each machine has a yadm class, set after cloning: this PC is `desktop`, the laptop will be `laptop`. Files for one class end in `##class.<name>`; the Sway config reads `~/.config/sway/config.d/*.conf`, where the laptop's settings will go. A class rather than the hostname: it names a role and survives a renamed machine.
   - A second class, `personal`, marks the machines that aren't for work: this PC and the laptop. It's added next to `desktop` or `laptop`, since yadm allows several classes.
-  - The login screen's Sway config is a yadm template: only `desktop` gets `output DP-2 disable`, since DP-2 may be a real port elsewhere. qBittorrent starts at login only on `desktop`.
+  - The login screen's Sway config is a yadm template: only `desktop` gets `output DP-2 disable`, since DP-2 may be a real port elsewhere. qBittorrent is installed on `personal` machines and starts at login only on `desktop`.
   - The laptop gets Fedora KDE Plasma Desktop, like this PC: the setup uses KWallet, polkit-kde, Dolphin and Breeze, which the Sway Spin swaps for oo7, lxqt-policykit, Thunar and SDDM. The README lists the steps from clone to login.
   - Found on the way: the bootstrap never installed Sway (done by hand here), and Fedora 44+ KDE installs use Plasma Login Manager, not SDDM, so turning greetd on would have failed. The bootstrap now installs Sway and turns off whichever login manager is active.
   - The old branches hold nothing to carry over: fonts, brightness and cargo are settled (items 13, 40, 11); autorandr's screen profiles become kanshi at item 60; the work email goes in `config.local`. Item 50 deletes them.

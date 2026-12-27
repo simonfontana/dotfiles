@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Signal from Flathub, which the flatpaks script adds; that one runs first
+
+set -euo pipefail
+
+app=org.signal.Signal
+
+if ! flatpak info "$app" >/dev/null 2>&1; then
+    sudo flatpak install -y flathub "$app"
+fi

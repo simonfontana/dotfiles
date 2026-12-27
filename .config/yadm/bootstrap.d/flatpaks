@@ -5,7 +5,6 @@ set -euo pipefail
 
 apps=(
     com.spotify.Client
-    org.signal.Signal
 )
 
 if ! flatpak remotes --system --columns=name | grep -qx flathub; then
