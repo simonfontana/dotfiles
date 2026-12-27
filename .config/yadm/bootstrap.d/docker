@@ -9,7 +9,9 @@ for dir in /var/lib/docker /var/lib/containerd; do
     if [[ $(stat -f -c %T /var/lib) == btrfs && ! -e $dir ]]; then
         sudo btrfs subvolume create "$dir"
         sudo chmod 710 "$dir"
-        sudo restorecon "$dir"
+        if command -v restorecon >/dev/null; then # SELinux, not on Ubuntu
+            sudo restorecon "$dir"
+        fi
     fi
 done
 
@@ -21,3 +23,10 @@ fi
 if ! systemctl -q is-active docker.socket; then
     sudo systemctl enable --now docker.socket
 fi
+
+# Ubuntu's packages also start both of these at boot
+for service in docker.service containerd.service; do
+    if systemctl -q is-enabled "$service"; then
+        sudo systemctl disable "$service"
+    fi
+done
