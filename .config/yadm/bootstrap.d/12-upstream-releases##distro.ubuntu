@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Programs that Ubuntu lacks or has too old a version of, from their own
+# releases. Each comment starts with the checklist item. To upgrade one, change
+# its version and run this again.
+
+set -euo pipefail
+
+main() {
+    mkdir -p ~/.local/bin ~/.local/share/themes
+
+    # 11. EDITOR. Ubuntu's 0.11 has no vim.pack, which loads the plugins.
+    download neovim 0.13.0 https://github.com/neovim/neovim/releases/download/vVERSION/nvim-linux-x86_64.tar.gz
+    ln -sfn "$programs/neovim/nvim-linux-x86_64/bin/nvim" ~/.local/bin/nvim
+
+    # 44. nvim-treesitter builds parsers with it, and needs 0.26.1 or later
+    download tree-sitter 0.26.11 https://github.com/tree-sitter/tree-sitter/releases/download/vVERSION/tree-sitter-cli-linux-x64.zip
+    ln -sfn "$programs/tree-sitter/tree-sitter" ~/.local/bin/tree-sitter
+
+    # 46. Python projects, versions and tools
+    download uv 0.14.0 https://github.com/astral-sh/uv/releases/download/VERSION/uv-x86_64-unknown-linux-gnu.tar.gz
+    ln -sfn "$programs/uv/uv-x86_64-unknown-linux-gnu/uv" ~/.local/bin/uv
+    ln -sfn "$programs/uv/uv-x86_64-unknown-linux-gnu/uvx" ~/.local/bin/uvx
+
+    # 53. Runs a project's Taskfile
+    download task 3.55.0 https://github.com/go-task/task/releases/download/vVERSION/task_linux_amd64.tar.gz
+    ln -sfn "$programs/task/task" ~/.local/bin/task
+
+    # 42. GTK3 apps look like GTK4 ones
+    download adw-gtk3 6.5 https://github.com/lassekongo83/adw-gtk3/releases/download/vVERSION/adw-gtk3vVERSION.tar.xz
+    ln -sfn "$programs/adw-gtk3/adw-gtk3" ~/.local/share/themes/adw-gtk3
+    ln -sfn "$programs/adw-gtk3/adw-gtk3-dark" ~/.local/share/themes/adw-gtk3-dark
+
+    # 14. Runs the Sway session's services through systemd
+    download sway-systemd 0.4.1 https://github.com/alebastr/sway-systemd/archive/refs/tags/vVERSION.tar.gz
+    install_sway_systemd
+}
+
+# download <name> <version> <url with VERSION in it>: unpacks a release into a
+# folder of its own, unless that version is there already
+download() {
+    local dir=$programs/$1 archive
+    if [[ $(cat "$dir/VERSION" 2>/dev/null) == "$2" ]]; then
+        return
+    fi
+    archive=$(mktemp)
+    curl -fL -o "$archive" "${3//VERSION/$2}"
+    rm -rf "$dir"
+    mkdir -p "$dir"
+    bsdtar -xf "$archive" -C "$dir"
+    rm "$archive"
+    echo "$2" >"$dir/VERSION"
+}
+
+# To the same places as Fedora's package, which the Sway config and scripts
+# expect. The Sway config starts the session script itself, so of the config
+# snippets only the one for cgroups is needed.
+install_sway_systemd() {
+    local release=$programs/sway-systemd src=/usr/libexec/sway-systemd
+    if cmp -s "$release/VERSION" "$src/VERSION"; then
+        return
+    fi
+    sudo install -D -m 755 -t "$src" "$release"/sway-systemd-*/src/*
+    sudo install -D -m 644 -t /usr/lib/systemd/user "$release"/sway-systemd-*/units/*
+    sed "s|@execdir@|$src|" "$release"/sway-systemd-*/config.d/10-systemd-cgroups.conf.in |
+        sudo install -D -m 644 /dev/stdin /etc/sway/config.d/10-systemd-cgroups.conf
+    # Last, so that a failure above is tried again
+    sudo install -m 644 "$release/VERSION" "$src/VERSION"
+}
+
+programs=~/.local/opt
+main
