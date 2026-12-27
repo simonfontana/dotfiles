@@ -322,6 +322,7 @@ Delete this file when the list is done.
 ## Phase 6: gaming (after Fedora 45)
 
 - [ ] 47. HDR, VRR, Steam and gamescope in Sway
+  - The bootstrap installs Steam on machines with the class `personal` (item 49), from RPM Fusion's Steam repo, which Fedora ships turned off.
 - [ ] 48. Retiring Plasma
   - Okular, Gwenview and Ark are default apps (item 59) but come with Plasma today; add them to the bootstrap.
 
@@ -337,6 +338,7 @@ Delete this file when the list is done.
 - [x] 49. Other machines: yadm alternates, the old laptop and workstation branches
   - Everything is shared unless it would be wrong on another machine. A touchpad block, brightness keys or a lid switch do nothing on this PC, and Waybar's battery and backlight modules hide themselves without the hardware.
   - Each machine has a yadm class, set after cloning: this PC is `desktop`, the laptop will be `laptop`. Files for one class end in `##class.<name>`; the Sway config reads `~/.config/sway/config.d/*.conf`, where the laptop's settings will go. A class rather than the hostname: it names a role and survives a renamed machine.
+  - A second class, `personal`, marks the machines that aren't for work: this PC and the laptop. It's added next to `desktop` or `laptop`, since yadm allows several classes.
   - The login screen's Sway config is a yadm template: only `desktop` gets `output DP-2 disable`, since DP-2 may be a real port elsewhere. qBittorrent starts at login only on `desktop`.
   - The laptop gets Fedora KDE Plasma Desktop, like this PC: the setup uses KWallet, polkit-kde, Dolphin and Breeze, which the Sway Spin swaps for oo7, lxqt-policykit, Thunar and SDDM. The README lists the steps from clone to login.
   - Found on the way: the bootstrap never installed Sway (done by hand here), and Fedora 44+ KDE installs use Plasma Login Manager, not SDDM, so turning greetd on would have failed. The bootstrap now installs Sway and turns off whichever login manager is active.

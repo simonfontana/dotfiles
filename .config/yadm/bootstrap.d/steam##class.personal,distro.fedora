@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Steam from RPM Fusion. Fedora ships the repo turned off; it stays on
+# afterwards, so that dnf upgrade also updates Steam.
+
+set -euo pipefail
+
+if ! rpm -q steam >/dev/null; then
+    sudo dnf install -y fedora-workstation-repositories
+    sudo dnf config-manager setopt rpmfusion-nonfree-steam.enabled=1
+    sudo dnf install -y steam
+fi
+
+# Subvolumes, so the hourly snapshots skip games and caches. Proton saves are in
+# compatdata, which stays in the snapshots. Has to happen before Steam first
+# runs; a folder that already exists is left as it is, see the README.
+steamapps=~/.local/share/Steam/steamapps
+mkdir -p "$steamapps"
+if [[ $(stat -f -c %T "$steamapps") == btrfs ]]; then
+    for dir in common shadercache downloading temp; do
+        if [[ ! -e $steamapps/$dir ]]; then
+            btrfs subvolume create "$steamapps/$dir"
+        fi
+    done
+fi

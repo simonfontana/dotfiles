@@ -34,6 +34,13 @@ yadm config local.class laptop
 yadm alt
 ```
 
+On a personal computer, as opposed to one for work, also add the class `personal`, which brings Steam. A machine can have several classes:
+
+```
+yadm config --add local.class personal
+yadm alt
+```
+
 Then run the bootstrap. It installs the packages the dotfiles need, and can be run again at any time:
 
 ```
@@ -53,6 +60,7 @@ Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number pre
 Everything is shared unless it would be wrong on another machine. Those files carry a yadm condition in their name, and `yadm alt` links the matching one into place, or none:
 
 - `##class.desktop` or `##class.laptop`: only on machines of that class. The Sway config reads `~/.config/sway/config.d/*.conf`, so settings for one class go there, in a file such as `laptop.conf##class.laptop`.
+- `##class.personal`: only on personal computers, desktop or laptop. A machine has this class in addition to `desktop` or `laptop`.
 - In a folder where programs load every file whatever its name, such as `~/.config/autostart`, the `##` file itself would be loaded on every machine. Keep it in the same path under `~/.config/yadm/alt/` instead, and yadm links it from there.
 - `##template`: a file that yadm fills in, with `{% if yadm.class == "desktop" %}` around the lines for one class. Edit the template, not the file made from it.
 - `##distro.fedora`: only on Fedora.
@@ -101,7 +109,7 @@ Both timers are needed: the first takes snapshots, the second deletes old ones. 
 A snapshot leaves out any folder that is a separate btrfs subvolume; snapper has no exclude list. Game files and caches change all the time and can be downloaded again, so these folders are subvolumes:
 
 - `~/.cache`
-- `common`, `shadercache`, `downloading` and `temp` in `~/.local/share/Steam/steamapps/`
+- `common`, `shadercache`, `downloading` and `temp` in `~/.local/share/Steam/steamapps/`, created by the bootstrap if they don't exist yet
 - `~/.var/app/com.spotify.Client/cache`
 - `/var/lib/docker` and `/var/lib/containerd`, created by the bootstrap
 
