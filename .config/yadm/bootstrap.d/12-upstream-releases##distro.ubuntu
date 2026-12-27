@@ -21,9 +21,10 @@ main() {
     ln -sfn "$programs/uv/uv-x86_64-unknown-linux-gnu/uv" ~/.local/bin/uv
     ln -sfn "$programs/uv/uv-x86_64-unknown-linux-gnu/uvx" ~/.local/bin/uvx
 
-    # 53. Runs a project's Taskfile
+    # 53. Runs a project's Taskfile. A hard link, since yadm removes a symbolic
+    # one: it takes it for the link that it makes on Fedora.
     download task 3.55.0 https://github.com/go-task/task/releases/download/vVERSION/task_linux_amd64.tar.gz
-    ln -sfn "$programs/task/task" ~/.local/bin/task
+    ln -f "$programs/task/task" ~/.local/bin/task
 
     # 42. GTK3 apps look like GTK4 ones
     download adw-gtk3 6.5 https://github.com/lassekongo83/adw-gtk3/releases/download/vVERSION/adw-gtk3vVERSION.tar.xz
