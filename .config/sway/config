@@ -58,8 +58,8 @@ exec_always {
     gsettings set org.gnome.desktop.interface cursor-theme Adwaita
     gsettings set org.gnome.desktop.interface cursor-size 24
 }
-# Services that systemd and D-Bus start need the Qt setting too
-exec dbus-update-activation-environment --systemd QT_QPA_PLATFORMTHEME
+# Services that systemd and D-Bus start need the Qt settings too (.zshenv)
+exec dbus-update-activation-environment --systemd QT_QPA_PLATFORMTHEME XDG_MENU_PREFIX
 
 ### Idle configuration
 #

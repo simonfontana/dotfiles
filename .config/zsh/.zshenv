@@ -12,3 +12,9 @@ skip_global_compinit=1
 # Qt apps follow the dark mode setting through the portal (item 42). Plasma
 # sets its own in ~/.config/plasma-workspace/env/qt-platform-theme.sh.
 export QT_QPA_PLATFORMTHEME=xdgdesktopportal
+
+# Ubuntu's only app menu is GNOME's. Without this, Dolphin finds no apps to open
+# files with in Sway.
+if [[ ! -e /etc/xdg/menus/applications.menu && -e /etc/xdg/menus/gnome-applications.menu ]]; then
+    export XDG_MENU_PREFIX=gnome-
+fi
