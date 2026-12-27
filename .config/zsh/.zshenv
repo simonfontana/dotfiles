@@ -6,6 +6,9 @@ path=(~/.local/bin $path ~/go/bin ~/.cargo/bin)
 
 export EDITOR=nvim
 
+# Ubuntu's /etc/zsh/zshrc would set up completion before .zshrc does it
+skip_global_compinit=1
+
 # Qt apps follow the dark mode setting through the portal (item 42). Plasma
 # sets its own in ~/.config/plasma-workspace/env/qt-platform-theme.sh.
 export QT_QPA_PLATFORMTHEME=xdgdesktopportal

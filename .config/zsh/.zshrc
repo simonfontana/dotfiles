@@ -96,6 +96,9 @@ zle -N edit-command-line
 bindkey -M viins '^X^E' edit-command-line
 bindkey -M vicmd '^X^E' edit-command-line
 
+# Colours for ls and completion; Fedora has set them by now, Ubuntu hasn't
+[[ -n $LS_COLORS ]] || eval "$(dircolors -b)"
+
 # Completion: Tab opens a menu
 zmodload zsh/complist
 autoload -Uz compinit
@@ -119,10 +122,11 @@ FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude .git'
 FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
 source <(fzf --zsh)
 
-# task is Fedora's go-task, linked in ~/.local/bin. Its package has no completion.
+# task is go-task, linked in ~/.local/bin. Fedora's package has no completion.
 source <(task --completion zsh)
 
-# Aliases; Fedora already colours ls and grep
+# Aliases
+alias grep='grep --color=auto'
 alias ls='ls --color=auto -F' # mark folders with / and programs with *
 alias l=ls la='ls -a' ll='ls -lh' lla='ls -lha'
 alias vi=nvim vim=nvim
