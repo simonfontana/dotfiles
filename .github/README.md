@@ -4,10 +4,13 @@ README
 These are my dotfiles, managed with [yadm](https://yadm.io).
 Instructions below are mostly for myself, but the project is public so that anyone can use it as a reference. Do so at your own risk.
 
-> Work in progress: the setup is being rebuilt for Fedora with Sway, one item at a time, see [CHECKLIST.md](CHECKLIST.md).
+> Work in progress: the setup is being rebuilt for Sway, one item at a time, see [CHECKLIST.md](CHECKLIST.md).
+> It runs on Fedora. Support for Ubuntu 26.04 is new, and has only been tested in containers so far.
 > The old Ubuntu and i3 setup lives on the `master` branch.
 
 ## Install
+
+### Fedora
 
 Start from Fedora KDE Plasma Desktop. The setup uses parts of Plasma (KWallet, the polkit agent, Dolphin, Breeze icons), and Plasma stays as a fallback session; the bootstrap adds Sway.
 
@@ -20,6 +23,16 @@ chmod +x ~/.local/bin/yadm
 ```
 
 To upgrade, run the same commands with a newer version number.
+
+### Ubuntu 26.04
+
+Start from the standard Ubuntu Desktop. Its login screen and GNOME stay, GNOME as a fallback session; the bootstrap adds Sway next to it. Install yadm:
+
+```
+sudo apt install yadm
+```
+
+### On both
 
 Clone into the home directory. yadm will not overwrite existing files, it reports the conflicts instead.
 
@@ -34,7 +47,7 @@ yadm config local.class laptop
 yadm alt
 ```
 
-On a personal computer, as opposed to one for work, also add the class `personal`, which brings Steam, kDrive, qBittorrent, Signal, the AI extensions for VS Code, and the personal email for git. A machine can have several classes:
+On a personal computer, as opposed to one for work, also add the class `personal`, which brings Steam, kDrive, qBittorrent, Signal, the AI extensions for VS Code, and the personal email for git. Steam and qBittorrent are only set up on Fedora. A machine can have several classes:
 
 ```
 yadm config --add local.class personal
@@ -47,13 +60,18 @@ Then run the bootstrap. It installs the packages the dotfiles need, and can be r
 yadm bootstrap
 ```
 
-What needs you comes early, marked with a yellow `YADM BOOTSTRAP NEEDS YOU`: the email for git commits unless the computer is personal, the mail accounts, on a laptop with a fingerprint reader a finger, and the sudo password when a step first needs it. Steps that are already done are skipped. When it says that the rest runs by itself, you can leave the computer after typing the sudo password if it asks for it; keep a laptop's lid open and its charger in.
+What needs you comes early, marked with a yellow `YADM BOOTSTRAP NEEDS YOU`: the email for git commits unless the computer is personal, the mail accounts, on a Fedora laptop with a fingerprint reader a finger, and the sudo password when a step first needs it. Steps that are already done are skipped. When it says that the rest runs by itself, you can leave the computer after typing the sudo password if it asks for it; keep a laptop's lid open and its charger in.
 
-Log out and pick Sway on the login screen.
+Then log out and start Sway:
 
-A laptop logs in by itself from the next boot, so only do this with an encrypted disk. Without a login password nothing unlocks KWallet, so give `kdewallet` an empty password in KWalletManager. To unlock the screen with a finger, press Enter on the lock screen and then touch the reader.
+- Fedora: pick Sway on the login screen.
+- Ubuntu: choose your user, then pick "Sway (dotfiles)" with the cogwheel. The plain "Sway" entry is Ubuntu's own and lacks the environment that the dotfiles set up.
+
+A Fedora laptop logs in by itself from the next boot, so only do this with an encrypted disk. Without a login password nothing unlocks KWallet, so give `kdewallet` an empty password in KWalletManager. To unlock the screen with a finger, press Enter on the lock screen and then touch the reader.
 
 Each script in `~/.config/yadm/bootstrap.d/` runs in name order, so a number prefix sets the order. Scripts that need you start with `0`, so that they run first; they use `prompt_banner` from `~/.config/yadm/bootstrap-prompt.sh`. Scripts that only apply to one distro have a `##distro.<name>` suffix, and yadm links the matching one into place.
+
+On Ubuntu, `12-upstream-releases` installs what Ubuntu lacks or has too old a version of, such as Neovim. `apt upgrade` doesn't update those: change the version in the script and run the bootstrap again.
 
 ## Machine specific settings
 
@@ -62,8 +80,8 @@ Everything is shared unless it would be wrong on another machine. Those files ca
 - `##class.desktop` or `##class.laptop`: only on machines of that class. The Sway config reads `~/.config/sway/config.d/*.conf`, so settings for one class go there, in a file such as `laptop.conf##class.laptop`.
 - `##class.personal`: only on personal computers, desktop or laptop. A machine has this class in addition to `desktop` or `laptop`.
 - In a folder where programs load every file whatever its name, such as `~/.config/autostart`, the `##` file itself would be loaded on every machine. Keep it in the same path under `~/.config/yadm/alt/` instead, and yadm links it from there.
-- `##template`: a file that yadm fills in, with `{% if yadm.class == "desktop" %}` around the lines for one class. Edit the template, not the file made from it.
-- `##distro.fedora`: only on Fedora.
+- `##template`: a file that yadm fills in, with `{% if yadm.class == "desktop" %}` around the lines for one class, or `{% if yadm.distro == "ubuntu" %}` for one distro. Edit the template, not the file made from it.
+- `##distro.fedora` or `##distro.ubuntu`: only on that distro.
 
 `~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine. The email for commits comes from `config.email##class.personal` on a personal computer. Elsewhere the bootstrap asks for one and saves it in `config.local`; git refuses to commit without it. To change it later:
 
@@ -94,6 +112,8 @@ navigator.geolocation.getCurrentPosition(p => console.log(p.coords.accuracy, "m"
 ```
 
 ## Snapshots
+
+This needs btrfs, which Fedora uses by default and Ubuntu doesn't.
 
 Snapper takes a snapshot of `/` and `/home` every hour, and keeps the newest 24, plus the first of each of the last 7 days, 4 weeks and 6 months. When less than 10% of the disk is free, it deletes monthly snapshots, oldest first, until enough is free or 2 are left. This is set up by hand, not by the bootstrap:
 
