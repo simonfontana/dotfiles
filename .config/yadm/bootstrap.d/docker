@@ -17,6 +17,7 @@ done
 
 # Applies from the next login. The group can become root through Docker.
 if ! id -nG "$USER" | grep -qw docker; then
+    sudo groupadd --force --system docker # In case the package didn't add it
     sudo usermod -aG docker "$USER"
 fi
 
