@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Ubuntu packages, each commented with its checklist item. Left out: what a
+# standard Ubuntu desktop has, and what upstream-releases installs.
+
+set -euo pipefail
+
+source ~/.config/yadm/bootstrap-apt.sh
+
+packages=(
+    curl                     # for the scripts after this one
+    gpg                      # VS Code's package unpacks its repo's key with it
+    git-delta                # 2. git pager
+    zsh                      # 4. login shell
+    fzf                      # 5. Ctrl+R history search
+    zsh-autosuggestions      # 7. grey suggestions from history
+    zsh-syntax-highlighting  # 7. colours on the command line
+    zoxide                   # 9. z jumps to visited folders
+    libarchive-tools         # 10. bsdtar: x extracts any archive
+    ripgrep                  # 12. fast grep that skips .gitignore
+    fd-find                  # 12. fast find; fzf lists files with it
+    bat                      # 12. cat with syntax highlighting
+    jq                       # 12. JSON
+    tig                      # 12. git terminal UI
+    tealdeer                 # 12. tldr: short examples for a command
+    foot                     # 13. terminal
+    foot-themes              # 13. its colours
+    sway                     # 14. the desktop
+    python3-dbus-next        # 14. sway-systemd
+    python3-i3ipc            # 14. sway-systemd
+    python3-psutil           # 14. sway-systemd
+    python3-tenacity         # 14. sway-systemd
+    python3-xlib             # 14. sway-systemd
+    gcc                      # 44. nvim-treesitter, telescope-fzf-native
+    make                     # 44. telescope-fzf-native; 18. to build wpaperd
+    cargo                    # 11. cargo install for CLI tools
+    libwayland-dev           # 18. to build wpaperd
+    libegl-dev               # 18. to build wpaperd
+    libgl-dev                # 18. to build wpaperd
+    swayidle                 # 25. screen off and lock when idle
+    swaylock                 # 25. lock screen
+    python3-gi               # 25. screensaver-bridge
+    sway-notification-center # 26. notifications and their panel
+    polkit-kde-agent-1       # 27. password dialog for root actions
+    xdg-desktop-portal-wlr   # 28. screen sharing
+    blueman                  # 30. Bluetooth manager and tray applet
+    wlsunset                 # 31. night light
+    wl-clipboard             # 32. clipboard history
+    cliphist                 # 32. clipboard history
+    waybar                   # 36. the bar
+    python3-holidays         # 36. Swedish red days in the bar's calendar
+    gir1.2-gtk4layershell-1.0 # 36. the bar's pop-ups
+    pavucontrol              # 36. opens from the bar's volume
+    fuzzel                   # 37. app launcher
+    cargo-1.97               # 37. to build wlr-chooser; Ubuntu's own is older
+    pkg-config               # 37. to build wlr-chooser
+    libxkbcommon-dev         # 37. to build wlr-chooser
+    libgbm-dev               # 37. to build wlr-chooser
+    playerctl                # 39. media keys
+    mpv-mpris                # 39. media keys and the bar reach mpv
+    grimshot                 # 41. screenshots
+    dolphin                  # 43. file manager
+    libkf6config-bin         # 43. kwriteconfig6, for the kde-terminal script
+    xdg-terminal-exec        # 43. GTK apps open terminal programs in foot
+    libfile-mimeinfo-perl    # 59. xdg-open knows file types by their name
+    kf6-breeze-icon-theme    # 42. icons
+    qt6-xdgdesktopportal-platformtheme # 42. Qt apps follow the dark mode
+    golang-go                # 46. Go
+    nodejs                   # 46. Node
+    npm                      # 46. npm
+    rustfmt                  # 46. Rust formatter
+    rust-clippy              # 46. Rust linter
+    rust-src                 # 46. rust-analyzer reads the standard library
+    docker.io                # 46. Docker
+    docker-buildx            # 46. docker build
+    docker-compose-v2        # 46. docker compose
+    flatpak                  # apps from Flathub
+    firefox                  # 53. browser, a snap
+    mpv                      # 53. video player
+    gh                       # 53. GitHub on the command line
+    gimp                     # 53. image editor
+    libreoffice-writer       # 53. documents
+    libreoffice-calc         # 53. spreadsheets
+    libreoffice-impress      # 53. presentations
+)
+
+if ! apt_installed "${packages[@]}"; then
+    apt_install "${packages[@]}"
+fi
+
+# Ubuntu calls these fdfind and batcat, since other packages had the names
+mkdir -p ~/.local/bin
+ln -sf /usr/bin/fdfind ~/.local/bin/fd
+ln -sf /usr/bin/batcat ~/.local/bin/bat

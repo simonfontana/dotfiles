@@ -7,6 +7,9 @@ set -euo pipefail
 
 version=1.12.2
 
+# It needs Rust 1.95; Ubuntu's own is older, so there it's built with this one
+PATH=/usr/lib/rust-1.97/bin:$PATH
+
 if [[ $(~/.cargo/bin/wlr-chooser --version 2>/dev/null) != "wlr-chooser $version" ]]; then
     cargo install --locked --force --version "$version" wlr-chooser
 fi
