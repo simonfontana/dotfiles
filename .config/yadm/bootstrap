@@ -24,6 +24,13 @@ while IFS= read -r bootstrap; do
     fi
 done < <(find -L "$BOOTSTRAP_D" -type f | sort)
 
+# For debugging: keep the output in a file, which dotfiles-report picks up. What
+# you type stays out of it.
+export BOOTSTRAP_LOG=~/.local/state/dotfiles/bootstrap-$(date +%F_%H-%M-%S).log
+mkdir -p "${BOOTSTRAP_LOG%/*}"
+exec > >(tee "$BOOTSTRAP_LOG") 2>&1
+echo "Logging to $BOOTSTRAP_LOG"
+
 if [[ -t 0 ]]; then
     # Shown only when a script uses sudo and it needs the password
     export SUDO_PROMPT=$'\n\e[1;30;43m YADM BOOTSTRAP NEEDS YOU: sudo password \e[0m '
@@ -43,10 +50,13 @@ for bootstrap in "${bootstraps[@]}"; do
         unattended=1
         printf '\nyadm bootstrap: the rest runs by itself. You can leave the computer,\nafter typing the sudo password if it asks for it.\n\n'
     fi
+    started=$SECONDS
+    echo "=== $(date +%T) ${bootstrap##*/}"
     if ! "$bootstrap"; then
         echo "Error: bootstrap '$bootstrap' failed" >&2
         exit 1
     fi
+    echo "=== ${bootstrap##*/} took $((SECONDS - started)) s"
 done
 
 printf '\nyadm bootstrap: done.\n'
