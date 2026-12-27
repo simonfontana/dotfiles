@@ -114,7 +114,7 @@ A snapshot leaves out any folder that is a separate btrfs subvolume; snapper has
 
 - `~/.cache`
 - `common`, `shadercache`, `downloading` and `temp` in `~/.local/share/Steam/steamapps/`, created by the bootstrap if they don't exist yet
-- `~/.var/app/com.spotify.Client/cache`
+- `~/.var/app/com.spotify.Client/cache`, created by the bootstrap if it doesn't exist yet
 - `/var/lib/docker` and `/var/lib/containerd`, created by the bootstrap
 
 Proton saves are in `steamapps/compatdata`, which stays in the snapshots.

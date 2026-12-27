@@ -16,3 +16,12 @@ for app in "${apps[@]}"; do
         sudo flatpak install -y flathub "$app"
     fi
 done
+
+# A subvolume, so the hourly snapshots skip Spotify's cache. Has to happen
+# before Spotify first runs; a folder that already exists is left as it is, see
+# the README.
+spotify=~/.var/app/com.spotify.Client
+mkdir -p "$spotify"
+if [[ $(stat -f -c %T "$spotify") == btrfs && ! -e $spotify/cache ]]; then
+    btrfs subvolume create "$spotify/cache"
+fi
