@@ -54,14 +54,15 @@
         "user": true
     },
 
-    // Pending dnf and flatpak updates; hidden when there are none. A click
-    // installs them in a terminal, then counts again.
+    // Pending dnf or apt and flatpak updates; hidden when there are none. A
+    // click installs them in a terminal, then counts again. The full path, since
+    // foot's server doesn't have ~/.local/bin in PATH.
     "custom/updates": {
         "exec": "waybar-updates",
         "return-type": "json",
         "interval": 3600,
         "signal": 9,
-        "on-click": "footclient -T updates -- sh -c 'sudo dnf upgrade; flatpak update; read -rp \"Done. Enter closes.\" _'; pkill -RTMIN+9 -x waybar"
+        "on-click": "footclient -T updates -- ~/.local/bin/waybar-updates install; pkill -RTMIN+9 -x waybar"
     },
 
     "network": {
