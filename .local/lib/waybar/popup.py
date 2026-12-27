@@ -21,7 +21,7 @@ window { background-color: transparent; }
 
 def _preload_layer_shell():
     """gtk4-layer-shell must be loaded before libwayland, so Python needs a preload."""
-    lib = "/usr/lib64/libgtk4-layer-shell.so.0"
+    lib = "libgtk4-layer-shell.so.0"  # no folder, since it differs per distro
     if lib not in os.environ.get("LD_PRELOAD", ""):
         os.environ["LD_PRELOAD"] = ":".join(filter(None, [lib, os.environ.get("LD_PRELOAD")]))
         os.execv(sys.executable, [sys.executable] + sys.argv)
