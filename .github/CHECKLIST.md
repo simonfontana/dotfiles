@@ -13,7 +13,7 @@ Delete this file when the list is done.
   - yadm is a pinned release download into `~/.local/bin`.
   - `main` is pushed after every item; it becomes the default branch when it can set up a machine.
 - [x] 2. Git config
-  - Lives in `~/.config/git/`; per-machine settings go in the untracked `config.local`. The email is in `config.email##class.personal`; without the class `personal`, git refuses to commit until `config.local` sets one.
+  - Lives in `~/.config/git/`; per-machine settings go in the untracked `config.local`. The email is in `config.email##class.personal`; without the class `personal`, the bootstrap asks for one and saves it in `config.local`, and git refuses to commit until then.
   - delta is the pager; `git d` shows it side by side. ydiff is gone.
   - Editor comes from `$EDITOR` (item 11); diff and merge use git's built-in nvimdiff (item 44).
   - Trying the settings from GitButler's "How Core Git Developers Configure Git".

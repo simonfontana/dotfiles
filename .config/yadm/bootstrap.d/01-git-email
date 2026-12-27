@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Asks for the email for git commits if none is set. Machines with the class
+# personal have one in the repo; elsewhere, such as at work, it goes in
+# config.local, which stays out of the repo, since that is public.
+
+set -euo pipefail
+
+source ~/.config/yadm/bootstrap-prompt.sh
+
+main() {
+    local email
+    if has_email || [[ ! -t 0 ]]; then
+        return
+    fi
+    prompt_banner "git email" \
+        "Your commits on this computer get this email. Git refuses to commit without one." \
+        "To skip this for now, press Enter; the next bootstrap asks again."
+    while read -rp "Email for git commits: " email && [[ -n $email ]]; do
+        if [[ $email =~ ^[^[:space:]@]+@[^[:space:]@]+$ ]]; then
+            git config --file "$config" user.email "$email"
+            echo "Saved in $config"
+            return
+        fi
+        echo "That doesn't look like an email address."
+    done
+}
+
+# --global leaves out the repo the bootstrap happens to run in
+has_email() {
+    [[ -n $(git config --global --includes user.email) ]]
+}
+
+config=~/.config/git/config.local
+main

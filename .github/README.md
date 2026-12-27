@@ -47,7 +47,7 @@ Then run the bootstrap. It installs the packages the dotfiles need, and can be r
 yadm bootstrap
 ```
 
-What needs you comes early, marked with a yellow `YADM BOOTSTRAP NEEDS YOU`: the mail accounts, on a laptop with a fingerprint reader a finger, and the sudo password when a step first needs it. Steps that are already done are skipped. When it says that the rest runs by itself, you can leave the computer after typing the sudo password if it asks for it; keep a laptop's lid open and its charger in.
+What needs you comes early, marked with a yellow `YADM BOOTSTRAP NEEDS YOU`: the email for git commits unless the computer is personal, the mail accounts, on a laptop with a fingerprint reader a finger, and the sudo password when a step first needs it. Steps that are already done are skipped. When it says that the rest runs by itself, you can leave the computer after typing the sudo password if it asks for it; keep a laptop's lid open and its charger in.
 
 Log out and pick Sway on the login screen.
 
@@ -65,7 +65,7 @@ Everything is shared unless it would be wrong on another machine. Those files ca
 - `##template`: a file that yadm fills in, with `{% if yadm.class == "desktop" %}` around the lines for one class. Edit the template, not the file made from it.
 - `##distro.fedora`: only on Fedora.
 
-`~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine. The email for commits comes from `config.email##class.personal` on a personal computer. Elsewhere git refuses to commit until `config.local` sets one:
+`~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine. The email for commits comes from `config.email##class.personal` on a personal computer. Elsewhere the bootstrap asks for one and saves it in `config.local`; git refuses to commit without it. To change it later:
 
 ```
 git config --file ~/.config/git/config.local user.email <email>
