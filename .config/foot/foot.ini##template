@@ -1,4 +1,5 @@
 # Only what differs from foot's defaults; see /etc/xdg/foot/foot.ini
+# yadm fills in foot.ini from foot.ini##template; edit the template.
 
 include=/usr/share/foot/themes/onedark
 font=monospace:size=9.5
@@ -7,7 +8,12 @@ font=monospace:size=9.5
 lines=100000
 multiplier=6
 
+{% if yadm.distro == "ubuntu" %}
+# foot 1.25 only knows the section by its old name, which newer ones reject
+[colors]
+{% else %}
 [colors-dark]
+{% endif %}
 # onedark's bright black is barely visible on its background; use One
 # Dark's comment grey, for autosuggestions and other dimmed text
 bright0=5c6370
