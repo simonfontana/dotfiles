@@ -319,9 +319,9 @@ bar {
     swaybar_command waybar
 }
 
-# Fedora's sway-systemd, by hand: its 10-systemd-session.conf would run the
-# session script at once, and sway-session first waits for an earlier session
-# to finish stopping.
+# sway-systemd, by hand: its 10-systemd-session.conf would run the session
+# script at once, and sway-session first waits for an earlier session to finish
+# stopping.
 include /etc/sway/config.d/10-systemd-cgroups.conf
 exec ~/.local/bin/sway-session
 
@@ -330,8 +330,8 @@ exec ~/.local/bin/sway-session
 # than *, which would also load the ## files themselves, on every machine.
 include ~/.config/sway/config.d/*.conf
 
-# Unlock KWallet with the login password, as Plasma does, then start the XDG
-# autostart entries once KWallet and the bar's tray are up. This replaces
-# sway-systemd's 95-xdg-desktop-autostart.conf.
+# Unlock KWallet with the login password, as Plasma does (on Ubuntu, GDM unlocks
+# GNOME Keyring), then start the XDG autostart entries once that and the bar's
+# tray are up. This replaces sway-systemd's 95-xdg-desktop-autostart.conf.
 # Hide an entry with a Hidden=true file of the same name in ~/.config/autostart.
 exec ~/.local/bin/sway-autostart

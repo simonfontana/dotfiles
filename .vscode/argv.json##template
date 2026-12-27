@@ -1,3 +1,5 @@
+// yadm fills in argv.json from argv.json##template; edit the template.
+//
 // This configuration file allows you to pass permanent command line arguments to VS Code.
 // Only a subset of arguments is currently supported to reduce the likelihood of breaking
 // the installation.
@@ -18,6 +20,10 @@
 	// Do not edit this value.
 	"crash-reporter-id": "26798c63-20d1-43ec-a82b-4061145bd518",
 
-	// Use KWallet in every session; VS Code only detects it in Plasma
+	// Use the desktop's password store in Sway too, where VS Code finds none
+{% if yadm.distro == "ubuntu" %}
+	"password-store": "gnome-libsecret"
+{% else %}
 	"password-store": "kwallet6"
+{% endif %}
 }

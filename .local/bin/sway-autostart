@@ -14,17 +14,23 @@ for _ in $(seq 700); do
 done
 
 # Hand greetd's login password to KWallet, as Plasma does, so the wallet opens
-# without a prompt.
-/usr/libexec/pam_kwallet_init
+# without a prompt. Ubuntu has GNOME Keyring instead, which GDM unlocks. KWallet
+# is there too, for Dolphin, but must not take its place.
+if [ -x /usr/libexec/pam_kwallet_init ]; then
+    /usr/libexec/pam_kwallet_init
+    secret_service=org.kde.secretservicecompat
+else
+    secret_service=org.freedesktop.secrets
+fi
 
 # Without a login password (automatic login on the laptop) PAM hasn't started
 # KWallet's Secret Service, so start it here. The wallet opens without a prompt
-# if its own password is empty.
+# if its own password is empty. GNOME Keyring is normally up by now.
 if [ -z "$PAM_KWALLET5_LOGIN" ]; then
     gdbus call --session --dest org.freedesktop.DBus \
         --object-path /org/freedesktop/DBus \
         --method org.freedesktop.DBus.StartServiceByName \
-        org.kde.secretservicecompat 0
+        "$secret_service" 0
 fi
 
 # kDrive reads its login from the Secret Service as soon as it starts, and
