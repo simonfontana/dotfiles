@@ -287,7 +287,7 @@ Delete this file when the list is done.
   - VS Code is only for AI agents; code is written by hand in Neovim (item 44). The settings left are about Claude, autosave, windows and a little looks. Old Python linting, a virtual environment that no longer exists, LM Studio's chat models and values equal to the defaults are gone.
   - `git.autorefresh` is on again, so Source Control follows the files agents change.
   - The keybindings let Ctrl+K, Ctrl+U and Ctrl+E reach zsh in the terminal; Shift+Enter adds a new line.
-  - Go and the C++ pack are uninstalled. Python and Rust stay, since Claude can read the errors they report. The bootstrap installs only Claude and Codex, with VS Code from Microsoft's repo.
+  - Go and the C++ pack are uninstalled. Python and Rust stay, since Claude can read the errors they report. The bootstrap installs VS Code from Microsoft's repo everywhere, but the extensions, only Claude and Codex, just on machines with the class `personal` (item 49). The settings are the same on all machines.
   - `chatLanguageModels.json` is not tracked: it has a field for an API key.
 - [x] 59. Default applications: which app opens which kind of file or link
   - Neovim: text, code, JSON and XML (Kate before). Okular: PDF, EPUB and Markdown. Gwenview: images, now also TIFF, HEIF, JPEG XL and BMP; scanned drawings opened in GIMP, since Sway doesn't read Plasma's own list of defaults. mpv, Ark, LibreOffice and Firefox keep what they had.

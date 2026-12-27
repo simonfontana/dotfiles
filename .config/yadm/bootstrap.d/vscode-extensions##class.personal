@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# The VS Code extensions for AI agents. The vscode script, which runs first,
+# installs VS Code itself.
+
+set -euo pipefail
+
+extensions=(
+    anthropic.claude-code
+    openai.chatgpt  # Codex
+)
+
+installed=$(code --list-extensions)
+for extension in "${extensions[@]}"; do
+    if ! grep -qixF "$extension" <<<"$installed"; then
+        code --install-extension "$extension"
+    fi
+done
