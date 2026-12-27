@@ -1,0 +1,4 @@
+# Read by login shells, such as the one that starts Sway from the login screen.
+# Unlike Fedora's, Ubuntu's zsh doesn't read /etc/profile, which is how the
+# desktop learns where snap and Flatpak apps are (Firefox, Spotify).
+emulate sh -c 'source /etc/profile'

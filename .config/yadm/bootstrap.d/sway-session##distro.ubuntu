@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Makes Sway a choice on Ubuntu's own login screen (GDM), next to GNOME.
+#
+# Ubuntu's entry, "Sway", runs plain sway. This one starts it through a zsh login
+# shell, as greetd does on Fedora, so that the session gets PATH and EDITOR from
+# ~/.config/zsh/.zshenv. Pick "Sway (dotfiles)" with the cogwheel, after
+# choosing the user; GDM remembers it.
+
+set -euo pipefail
+
+entry=/usr/share/wayland-sessions/sway-dotfiles.desktop
+
+if [[ ! -e $entry ]]; then
+    sudo tee "$entry" >/dev/null <<'DESKTOP'
+[Desktop Entry]
+Name=Sway (dotfiles)
+Comment=Sway with the environment from the dotfiles
+Exec=zsh -lc sway
+Type=Application
+DesktopNames=sway;wlroots
+DESKTOP
+fi
+
+# Ubuntu's packages start these in every graphical session: in GNOME, where they
+# fail or get in the way, and in Sway, which starts the bar itself. The links in
+# ~/.config/systemd/user/sway-session.target.wants start what Sway needs.
+# Package upgrades leave them off.
+for unit in waybar.service swaync.service foot-server.service foot-server.socket; do
+    if systemctl --global -q is-enabled "$unit"; then
+        sudo systemctl --global disable "$unit"
+    fi
+done
