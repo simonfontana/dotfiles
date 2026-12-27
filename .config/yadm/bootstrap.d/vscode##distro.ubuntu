@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# VS Code from Microsoft. The package adds their repo, so that apt upgrade also
+# updates VS Code.
+
+set -euo pipefail
+
+source ~/.config/yadm/bootstrap-apt.sh
+
+if ! apt_installed code; then
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    curl -fL -o "$tmp/code.deb" https://update.code.visualstudio.com/latest/linux-deb-x64/stable
+    apt_install "$tmp/code.deb"
+fi
