@@ -3,6 +3,13 @@
 
 set -euo pipefail
 
-if [[ $(getent passwd "$USER" | cut -d: -f7) != /usr/bin/zsh ]]; then
+if [[ $(getent passwd "$USER" | cut -d: -f7) == /usr/bin/zsh ]]; then
+    exit 0
+fi
+
+# A work account from a central directory gets its shell from there
+if grep -q "^$USER:" /etc/passwd; then
     sudo usermod -s /usr/bin/zsh "$USER"
+else
+    echo "Can't make zsh the login shell: $USER isn't a local account." >&2
 fi
