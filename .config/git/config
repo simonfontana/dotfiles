@@ -1,6 +1,8 @@
 [user]
   name = Simon Fontana Oscarsson
-  email = sfo_93@hotmail.com
+  # The email is in config.email or config.local. Without one, refuse to commit
+  # rather than guess it from the host name.
+  useConfigOnly = true
 [core]
   filemode = true
   pager = delta
@@ -41,6 +43,9 @@
   sort = -committerdate
 [rebase]
   autoSquash = true
+# The email for this machine's yadm class
+[include]
+  path = ~/.config/git/config.email
 # Machine specific settings, not tracked
 [include]
   path = ~/.config/git/config.local

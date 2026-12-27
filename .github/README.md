@@ -34,7 +34,7 @@ yadm config local.class laptop
 yadm alt
 ```
 
-On a personal computer, as opposed to one for work, also add the class `personal`, which brings Steam, kDrive, qBittorrent, Signal and the AI extensions for VS Code. A machine can have several classes:
+On a personal computer, as opposed to one for work, also add the class `personal`, which brings Steam, kDrive, qBittorrent, Signal, the AI extensions for VS Code, and the personal email for git. A machine can have several classes:
 
 ```
 yadm config --add local.class personal
@@ -65,7 +65,11 @@ Everything is shared unless it would be wrong on another machine. Those files ca
 - `##template`: a file that yadm fills in, with `{% if yadm.class == "desktop" %}` around the lines for one class. Edit the template, not the file made from it.
 - `##distro.fedora`: only on Fedora.
 
-`~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine, such as a work email.
+`~/.config/git/config.local` is read if it exists but is not tracked. Use it for anything that differs per machine. The email for commits comes from `config.email##class.personal` on a personal computer. Elsewhere git refuses to commit until `config.local` sets one:
+
+```
+git config --file ~/.config/git/config.local user.email <email>
+```
 
 `~/.config/mail-pick/accounts` holds the mail accounts in the menu that opens for mail links. The bootstrap asks for them if the file is missing.
 
