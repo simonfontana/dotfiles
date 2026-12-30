@@ -5,7 +5,7 @@ These are my dotfiles, managed with [yadm](https://yadm.io).
 Instructions below are mostly for myself, but the project is public so that anyone can use it as a reference. Do so at your own risk.
 
 > Work in progress: the setup is being rebuilt for Sway, one item at a time, see [CHECKLIST.md](CHECKLIST.md).
-> It runs on Fedora. Support for Ubuntu 26.04 is new, and has only been tested in containers so far.
+> It runs on Fedora. Support for Ubuntu 26.04 is new: the bootstrap works on a real laptop, but the brightness controls don't yet.
 > The old Ubuntu and i3 setup lives on the `master` branch.
 
 ## Install
