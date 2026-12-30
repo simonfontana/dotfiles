@@ -5,7 +5,7 @@
 # prompt_banner <what it's about> <line of instructions>...
 prompt_banner() {
     local bold='' colour='' off='' line
-    if [[ -t 1 || -n ${BOOTSTRAP_LOG:-} ]]; then
+    if [[ -t 1 ]]; then
         bold=$'\e[1m' colour=$'\e[1;30;43m' off=$'\e[0m'
     fi
     printf '\n%s YADM BOOTSTRAP NEEDS YOU: %s %s\n' "$colour" "$1" "$off"
