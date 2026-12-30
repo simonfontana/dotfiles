@@ -43,6 +43,10 @@
   sort = -committerdate
 [rebase]
   autoSquash = true
+# Claude Code keeps rewriting the effort levels in modelSettings and moving keys
+# around. ~/.claude/.gitattributes keeps both out of the repo with this.
+[filter "claude-settings"]
+  clean = jq --sort-keys 'del(.modelSettings)'
 # The email for this machine's yadm class
 [include]
   path = ~/.config/git/config.email
